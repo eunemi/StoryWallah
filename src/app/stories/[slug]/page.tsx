@@ -1,0 +1,150 @@
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import type { Metadata } from "next";
+import {
+  ChevronRight,
+  Headphones,
+  Languages,
+  Plus,
+  BookOpen,
+} from "lucide-react";
+import { getStory, published } from "@/data/catalog";
+import { related } from "@/data/search";
+import { catalogUrl, episodes, storyPath } from "@/domain/catalog";
+import { Save, Collection } from "@/components/Stories";
+import { Player } from "@/components/Player";
+import { PlanSelector } from "@/components/Plans";
+
+type Props = { params: Promise<{ slug: string }> };
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return published.map(({ story }) => ({ slug: story.slug }));
+}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const story = getStory((await params).slug);
+  if (!story) notFound();
+  const title =
+    story.title +
+    " – " +
+    story.language +
+    " " +
+    story.genre +
+    " Audio Story | StoryWallah";
+  return {
+    title,
+    description: story.description,
+    alternates: { canonical: storyPath(story) },
+    openGraph: {
+      type: "website",
+      siteName: "StoryWallah",
+      title,
+      description: story.description,
+      url: storyPath(story),
+      images: [
+        { url: story.media.banner ?? story.media.cover, alt: story.media.alt },
+      ],
+    },
+  };
+}
+const faq = [
+  [
+    "Can I listen before buying?",
+    "Use the free preview player above. Sample narration is in English. The story language is listed separately.",
+  ],
+  [
+    "How will I receive my episodes?",
+    "When checkout launches, a verified payment will unlock an invitation to a private Telegram channel. Premium episodes will stay on Telegram.",
+  ],
+  [
+    "How long will access last?",
+    "Each plan lists its duration and included episodes. Access will expire at the end of the selected period.",
+  ],
+  [
+    "Can I purchase a plan now?",
+    "These are sample plans. Checkout, payments and private channel invitations are unavailable in this development preview.",
+  ],
+];
+export default async function Details({ params }: Props) {
+  const story = getStory((await params).slug);
+  if (!story) notFound();
+  const { media } = story;
+  return (
+    <main id="main" className="details-page">
+      <div className={"backdrop-art" + (media.banner ? "" : " soft")}>
+        <Image
+          src={media.banner ?? media.cover}
+          alt=""
+          fill
+          sizes="100vw"
+          quality={90}
+          preload
+        />
+      </div>
+      <div className="wrap">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <ChevronRight />
+          <Link href="/stories">Stories</Link>
+          <ChevronRight />
+          <Link href={catalogUrl({ genre: story.genre })}>{story.genre}</Link>
+        </nav>
+        <section className="story-head" aria-label="Story details">
+          <div className="poster">
+            <Image
+              src={media.cover}
+              alt={media.alt}
+              fill
+              sizes="(max-width: 700px) 28vw, 290px"
+              preload
+            />
+          </div>
+          <div className="story-heading">
+            <div className="story-kicker">
+              {story.genre}
+              <span /> {story.status}
+            </div>
+            <h1>{story.title}</h1>
+            <div className="story-meta">
+              <span>
+                <Languages />
+                {story.language}
+              </span>
+              <span>
+                <Headphones />
+                {episodes(story)}
+              </span>
+            </div>
+            {story.author && <p>By {story.author}</p>}
+            {story.narrator && <p>Narrated by {story.narrator}</p>}
+          </div>
+          <p className="story-description">{story.description}</p>
+          <div className="listen-row">
+            <Player tracks={media.previews} />
+            <Save story={story} />
+          </div>
+        </section>
+        <PlanSelector story={story} key={story.slug}>
+          <section className="questions">
+            <h2>Frequently asked questions</h2>
+            {faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <Plus size={19} />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </section>
+        </PlanSelector>
+        <Collection
+          items={related(story)}
+          title="Related Stories"
+          icon={<BookOpen />}
+          viewAll="/stories"
+        />
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,153 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LibraryBig, Menu, Search, UserRound } from "lucide-react";
+import { Dialog } from "./Dialogs";
+import { Library } from "./LibraryDialog";
+const info = {
+  "Sign In":
+    "Sign-in isn’t available in this preview. You can still save stories to My Library in this browser.",
+  "Customer Support": "Support contact details haven’t been published yet.",
+  Telegram: "The official Telegram link hasn’t been published yet.",
+  "Social Channels": "Official social links haven’t been published yet.",
+  "Privacy Policy": "The privacy policy hasn’t been published yet.",
+  "Terms and Conditions": "Terms and conditions haven’t been published yet.",
+  "Refund Policy": "The refund policy hasn’t been published yet.",
+};
+type Info = keyof typeof info;
+function Brand() {
+  return (
+    <Link href="/" className="brand">
+      <Image src="/icon.svg" width={42} height={40} alt="" unoptimized />
+      Story<span>Wallah</span>
+    </Link>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [panel, setPanel] = useState<Info | "menu" | "library" | null>(null);
+  const close = () => setPanel(null);
+  const inform = (title: Info) => setPanel(title);
+  const links = (
+    <>
+      <Link
+        href="/"
+        aria-current={pathname === "/" ? "page" : undefined}
+        onClick={close}
+      >
+        Home
+      </Link>
+      <Link
+        href="/stories"
+        aria-current={pathname.startsWith("/stories") ? "page" : undefined}
+        onClick={close}
+      >
+        Explore Stories
+      </Link>
+      <Link href="/#genres" onClick={close}>
+        Categories
+      </Link>
+      <Link href="/#offers" onClick={close}>
+        Offers
+      </Link>
+      <button onClick={() => setPanel("library")}>
+        <LibraryBig size={17} /> My Library
+      </button>
+    </>
+  );
+  const signIn = (
+    <button className="btn primary sign-in" onClick={() => inform("Sign In")}>
+      <UserRound size={17} />
+      Sign In
+    </button>
+  );
+  return (
+    <div id="home">
+      <Link href="#main" className="skip">
+        Skip to content
+      </Link>
+      <header>
+        <div className="wrap flex items-center justify-between">
+          <Brand />
+          <nav aria-label="Main">{links}</nav>
+          <div className="header-actions">
+            <Link
+              className="icon-btn"
+              href="/stories#search"
+              aria-label="Search"
+              onClick={() => {
+                document.getElementById("search")?.focus();
+              }}
+            >
+              <Search size={22} />
+            </Link>
+            {signIn}
+            <button
+              className="icon-btn menu-btn"
+              aria-label="Open menu"
+              onClick={() => setPanel("menu")}
+            >
+              <Menu />
+            </button>
+          </div>
+        </div>
+      </header>
+      {children}{" "}
+      <footer>
+        <div className="wrap footer-grid">
+          <div>
+            <Brand />
+            <p>Audio stories for every imagination.</p>
+            <p>Development preview · Sample catalog and prices</p>
+          </div>
+          <div>
+            <h2>Discover</h2>
+            {links}
+          </div>
+          <div>
+            <h2>Connect</h2>
+            <Link href="/#how">How it works</Link>
+            <button onClick={() => inform("Customer Support")}>
+              Customer Support
+            </button>
+            <button onClick={() => inform("Telegram")}>Telegram</button>
+            <button onClick={() => inform("Social Channels")}>
+              Social Channels
+            </button>
+          </div>
+          <div>
+            <h2>Legal</h2>
+            {(
+              [
+                "Privacy Policy",
+                "Terms and Conditions",
+                "Refund Policy",
+              ] as const
+            ).map((t) => (
+              <button key={t} onClick={() => inform(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+      </footer>
+      {panel === "menu" && (
+        <Dialog title="Menu" close={close}>
+          <nav aria-label="Mobile">
+            {links}
+            {signIn}
+          </nav>
+        </Dialog>
+      )}
+      {panel && panel !== "menu" && panel !== "library" && (
+        <Dialog title={panel} close={close}>
+          <p className="text-zinc-300">{info[panel]}</p>
+        </Dialog>
+      )}
+      {panel === "library" && <Library close={close} />}
+    </div>
+  );
+}

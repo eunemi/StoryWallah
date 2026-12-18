@@ -1,0 +1,189 @@
+@theme {
+  --color-gold: #efc67b;
+  --color-accent: #f33748;
+  --color-ink: #0a0a0d;
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --font-display: "Cinzel Variable", Georgia, serif;
+}
+:root {
+  color-scheme: dark;
+  --gutter: 5.55vw;
+  --line: #ffffff24;
+  --panel: #16161b;
+  --muted: #b4b3bb;
+  --gap: clamp(16px, 1.55vw, 28px);
+}
+html,
+.rail {
+  scroll-behavior: smooth;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+body {
+  background: var(--color-ink);
+  color: #faf9f8;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a,
+summary,
+select,
+input[type="radio"] {
+  cursor: pointer;
+}
+button,
+a {
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+section {
+  scroll-margin-top: 24px;
+}
+.wrap {
+  margin-inline: auto;
+  width: min(calc(100% - 2 * var(--gutter)), 1590px);
+}
+.skip {
+  position: fixed;
+  z-index: 10;
+  left: 8px;
+  top: -90px;
+  padding: 12px;
+  background: black;
+}
+.skip:focus {
+  top: 10px;
+}
+.btn,
+.round,
+.icon-btn,
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 650;
+}
+.btn {
+  border-radius: 9px;
+  height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+.primary {
+  background: #df2037;
+  color: white;
+  box-shadow: 0 4px 22px #df20371c;
+}
+.primary:hover {
+  background: #f22d45;
+}
+.outline-btn {
+  background: #11111480;
+  border: 1px solid #ffffff70;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #ffffff50;
+  background: #11111570;
+}
+.round:hover:enabled,
+.outline-btn:hover {
+  border-color: white;
+  background: #33333a;
+}
+.icon-btn {
+  width: 44px;
+  height: 44px;
+}
+.btn:active,
+.round:active:enabled {
+  transform: scale(0.97);
+}
+header {
+  background: #09090bf7;
+  border-bottom: 1px solid #ffffff0a;
+}
+header > .wrap {
+  height: clamp(74px, 5.65vw, 90px);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(24px, 1.95vw, 34px);
+  letter-spacing: -0.055em;
+  line-height: 1;
+  font-weight: 800;
+  color: #fff;
+}
+.brand span {
+  color: var(--color-accent);
+}
+.brand img {
+  margin-right: 9px;
+  width: 1.52em;
+}
+.header-actions,
+nav,
+nav > * {
+  display: flex;
+  align-items: center;
+}
+.header-actions {
+  gap: clamp(14px, 1.6vw, 32px);
+}
+.sign-in {
+  height: 42px;
+  font-size: 15px;
+  padding: 0 20px;
+  gap: 8px;
+}
+.menu-btn {
+  display: none;
+}
+header nav {
+  height: 100%;
+  gap: clamp(22px, 2.45vw, 51px);
+  font-size: clamp(14px, 1.06vw, 18px);
+  font-weight: 550;
+  color: #d8d7dd;
+}
+header nav > * {
+  height: 100%;
+  position: relative;
+  gap: 8px;
+}
+header nav > [aria-current="page"] {
+  color: white;
+}
+header nav > [aria-current="page"]:after {
+  content: "";
+  position: absolute;
+  bottom: 19%;
+  width: 100%;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+nav a:hover,
+nav button:not(.primary):hover,
+.icon-btn:hover,
+footer button:hover,
+footer a:not(.brand):hover {
+  color: var(--color-accent);
+}

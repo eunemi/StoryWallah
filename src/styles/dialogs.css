@@ -1,0 +1,46 @@
+/* Dialogs */
+dialog {
+  width: min(570px, 94vw);
+  max-width: none;
+  max-height: 88dvh;
+  background: #151519;
+  color: inherit;
+  margin: auto;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #030306c9;
+  backdrop-filter: blur(6px);
+}
+dialog.wide {
+  width: min(1080px, 94vw);
+}
+.dialog-body {
+  padding: 0 clamp(16px, 3vw, 32px) 30px;
+}
+.dialog-title {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 20px;
+  background: #151519;
+  z-index: 2;
+}
+.dialog-title h2 {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+dialog nav {
+  flex-direction: column;
+  align-items: stretch;
+}
+dialog nav > * {
+  padding-block: 14px;
+  gap: 8px;
+}
+dialog nav .sign-in {
+  margin-top: 14px;
+}
