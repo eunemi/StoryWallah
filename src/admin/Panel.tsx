@@ -1,4 +1,7 @@
 "use client";
+import { LibraryTools, AssetGrid, AssetEditor } from "@/media/Library";
+import { StoryAssets } from "@/media/StoryMedia";
+import { FilePreview } from "@/media/Upload";
 import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { lookup } from "./actions";
@@ -244,6 +247,7 @@ export function Records({
   assets?: string[];
   channels?: string[];
 }) {
+  const [grid, toggle] = useState(true);
   const [current, edit] = useState<Row | null>(null),
     [message, set] = useState(""),
     [error, fail] = useState(""),
@@ -331,10 +335,12 @@ export function Records({
         </p>
       )}
       {s === "media" && (
-        <p className="hint">
-          Register an existing public file path. Storage uploads arrive in Phase
-          06. <button disabled>Upload unavailable</button>
-        </p>
+        <LibraryTools
+          role={role}
+          grid={grid}
+          toggle={() => toggle(!grid)}
+          rows={rows}
+        />
       )}
       {["customers", "access"].includes(s) && (
         <p className="hint">
@@ -363,7 +369,7 @@ export function Records({
               ))}
             </select>
           )}
-          {["orders", "payments", "activity"].includes(s) && (
+          {["orders", "payments", "activity", "media"].includes(s) && (
             <>
               <input
                 aria-label="From date"
@@ -451,7 +457,7 @@ export function Records({
                 {
                   stories: "story",
                   plans: "plan",
-                  media: "asset",
+                  media: "legacy path",
                   categories: "category",
                   offers: "coupon",
                   bundles: "bundle",
@@ -465,30 +471,36 @@ export function Records({
       {selected.length > 0 && (
         <div className="actions">
           {selected.length} selected{" "}
-          {filters.stories.map((v) => (
+          {(s === "media" ? ["delete"] : filters.stories).map((v) => (
             <button
               key={v}
               disabled={busy}
               onClick={() =>
+                (s !== "media" ||
+                  confirm(
+                    "Delete selected unused files? Referenced files are protected.",
+                  )) &&
                 submit(
                   selected.map((id) => ({ id })),
                   v,
                 )
               }
             >
-              Set {v}
+              {s === "media" ? "Delete selected" : "Set " + v}
             </button>
           ))}
         </div>
       )}
       {message && <p role="status">{message}</p>}
       {error && !current && <p role="alert">{error}</p>}
-      {rows.length ? (
+      {rows.length && s === "media" && grid ? (
+        <AssetGrid {...{ rows, selected, select, open }} />
+      ) : rows.length ? (
         <div className="sheet">
           <table aria-label={title(s)}>
             <thead>
               <tr>
-                {s === "stories" && <th>Select</th>}
+                {["stories", "media"].includes(s) && <th>Select</th>}
                 {keys.map((k) => (
                   <th key={k}>{title(k)}</th>
                 ))}
@@ -498,11 +510,11 @@ export function Records({
             <tbody>
               {rows.slice(0, 20).map((r, i) => (
                 <tr key={i}>
-                  {s === "stories" && (
+                  {["stories", "media"].includes(s) && (
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={"Select " + r.title}
+                        aria-label={"Select " + (r.title || r.name)}
                         checked={selected.includes(String(r.id))}
                         onChange={(e) =>
                           select(
@@ -663,6 +675,14 @@ function Editor({
         {s === "customers" && (
           <Link href={"/admin/orders?q=" + r.id}>Purchase history →</Link>
         )}
+        {s === "media" && r.id && (
+          <AssetEditor
+            row={r}
+            replace={(replacement) =>
+              submit([{ id: r.id, replacement }], "replace")
+            }
+          />
+        )}
         {s === "media" && r.path && (
           <button onClick={() => navigator.clipboard.writeText(String(r.path))}>
             Copy media path
@@ -696,6 +716,11 @@ function Editor({
             />
             <div className="editgrid">
               {keys.map((k) => {
+                if (
+                  k === "track_info" ||
+                  (s === "media" && r.id && ["path", "kind"].includes(k))
+                )
+                  return null;
                 const opts = choices(s, k),
                   v = value(k);
                 const change = (x: string | boolean) => edit({ ...r, [k]: x });
@@ -763,6 +788,7 @@ function Editor({
                 );
               })}
             </div>
+            {s === "stories" && <StoryAssets row={r} edit={edit} />}
             <datalist id="assets">
               {assets.map((v) => (
                 <option key={v}>{v}</option>
@@ -777,10 +803,12 @@ function Editor({
               <div className="sample">
                 <small>Live preview</small>
                 {[r.logo, r.hero, r.cover, r.banner, r.promotion].map((v, i) =>
-                  typeof v === "string" &&
-                  /^\/art\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|avif|webp)$/.test(
-                    v,
-                  ) ? (
+                  typeof v === "string" && v.startsWith("/art/uploads/") ? (
+                    <FilePreview key={i} path={v} />
+                  ) : typeof v === "string" &&
+                    /^\/art\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|avif|webp)$/.test(
+                      v,
+                    ) ? (
                     <Image
                       key={i}
                       width={240}
@@ -870,6 +898,7 @@ function Picker({
     genres: "categories",
     cover: "media",
     banner: "media",
+    thumbnail: "media",
     trailer: "media",
     audio: "media",
     artwork: "media",

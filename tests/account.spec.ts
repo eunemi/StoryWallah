@@ -30,10 +30,9 @@ test("Guests and invalid cookies cannot open account pages", async ({
   await page.goto("/auth/callback?next=https%3A%2F%2Fexample.com");
   await expect(page).toHaveURL("/login?error=callback&next=%2Faccount");
   await page.goto("/login?next=%2F%2Fevil.invalid");
-  await expect(page.getByText("Create account")).toHaveAttribute(
-    "href",
-    "/register?next=%2Faccount",
-  );
+  await expect(
+    page.getByRole("link", { name: "Create account", exact: true }),
+  ).toHaveAttribute("href", "/register?next=%2Faccount");
   await page.goto(
     "/login?next=" +
       encodeURIComponent("/stories/god-king-emperor?plan=unknown"),
@@ -49,7 +48,7 @@ test("Session-free forms and purchase return path", async ({ page }) => {
   await page.getByText("Buy access").filter({ visible: true }).click();
   await page.getByText("Sign in with this plan").click();
   await expect(page.locator(".intent")).toContainText("₹289");
-  await page.getByText("Create account").click();
+  await page.getByRole("link", { name: "Create account", exact: true }).click();
   await expect(page.locator(".intent")).toContainText("Extended pass");
   await page.getByLabel("Show new password").click();
   await expect(page.locator("#password")).toHaveAttribute("type", "text");

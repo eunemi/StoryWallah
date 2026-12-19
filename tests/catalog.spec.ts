@@ -117,7 +117,7 @@ test("Preview transport, speed, volume, multiple tracks, and card navigation", a
   await expect(dialog).toBeVisible();
   await expect
     .poll(() =>
-      dialog.locator("audio").evaluate((a: HTMLAudioElement) => a.currentTime),
+      page.locator("audio").evaluate((a: HTMLAudioElement) => a.currentTime),
     )
     .toBeGreaterThan(0);
   await dialog.getByText("View Story").click();

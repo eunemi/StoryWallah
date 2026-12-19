@@ -30,7 +30,7 @@ const text = z
 const path = z
   .string()
   .regex(
-    /^\/(art|previews|storage\/v1\/object\/public\/catalog)\/[A-Za-z0-9/_-]+\.(webp|png|jpg|jpeg|avif|mp3|ogg|m4a)$/,
+    /^\/(art|previews|storage\/v1\/object\/public\/catalog)\/[A-Za-z0-9/_-]+\.(webp|png|jpg|jpeg|avif|mp3|ogg|m4a|wav)$/,
   )
   .transform((v) =>
     v.startsWith("/storage/") ? process.env.SUPABASE_URL + v : v,
@@ -47,7 +47,7 @@ const plan = z.object({
   durationCount: z.int().positive().nullable(),
   range: z.object({ from: z.int().positive(), to: z.int().positive() }),
 });
-const record = z
+export const record = z
   .object({
     id: catalogId,
     slug: catalogId,
@@ -61,6 +61,10 @@ const record = z
     seoDescription: text,
     shortDescription: text,
     rating: text,
+    trailerTitle: text,
+    trailerDescription: text,
+    placement: text,
+    thumbnail: path.nullish().transform((x) => x ?? undefined),
     trailer: text.transform((v) =>
       v?.startsWith("/storage/") ? process.env.SUPABASE_URL + v : v,
     ),
@@ -75,6 +79,16 @@ const record = z
         language: z.string(),
         url: path,
         narrator: text,
+        description: text,
+        episode: z
+          .number()
+          .nullish()
+          .transform((x) => x ?? undefined),
+        seconds: z
+          .number()
+          .nullish()
+          .transform((x) => x ?? undefined),
+        freeEpisode: z.boolean().optional(),
         transcript: text,
       }),
     ),

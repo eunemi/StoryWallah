@@ -34,7 +34,17 @@ export const route = (s: string) =>
   s === "overview" ? "/admin" : "/admin/" + s;
 export const filters: Record<string, string[]> = {
   stories: ["draft", "published", "archived"],
-  media: ["poster", "banner", "audio", "trailer", "promotion", "logo"],
+  media: [
+    "poster",
+    "banner",
+    "audio",
+    "trailer",
+    "promotion",
+    "logo",
+    "category",
+    "thumbnail",
+    "favicon",
+  ],
   plans: ["true", "false"],
   orders: [
     "pending",
@@ -68,7 +78,7 @@ export const filters: Record<string, string[]> = {
 export const columns: Record<string, string> = {
   stories: "title visibility language episodes updated_at",
   categories: "name slug position stories active",
-  media: "name kind path uses",
+  media: "name kind bytes created_at uses",
   plans: "name story_id selling_minor currency active",
   orders:
     "story_title email paid_minor currency payment_status fulfillment_status",
@@ -90,7 +100,7 @@ const design =
   "logo favicon hero promotion announcement social contact telegram faq footer maintenance";
 export const fields: Record<string, string> = {
   stories:
-    "title slug short_description description language author narrator status episodes currency visibility publish_at age_rating featured_rank trending_rank cover banner genres audio trailer seo_title seo_description",
+    "title slug short_description description language author narrator status episodes currency visibility publish_at age_rating featured_rank trending_rank cover banner genres audio track_info trailer external_url thumbnail trailer_title trailer_description placement seo_title seo_description",
   plans:
     "name story_id currency selling_minor original_minor renewal_minor duration_unit duration_count first_episode last_episode badge description activation window_hours starts_at ends_at position channels active",
   categories: "name slug position artwork description featured active",
@@ -109,6 +119,7 @@ export const fields: Record<string, string> = {
   settings: design,
 };
 export const options: Record<string, string[]> = {
+  placement: ["story", "home", "both", "hidden"],
   currency: ["INR", "USD", "GBP", "AED", "EUR"],
   duration_unit: ["day", "hour", "month", "lifetime"],
   activation: ["immediate", "first_join"],
@@ -129,6 +140,10 @@ export const defaults: Row = {
 };
 export const caption: Record<string, string> = {
   title: "Title",
+  external_url: "External URL · YouTube or Vimeo",
+  placement: "Trailer placement",
+  thumbnail: "Trailer thumbnail",
+  trailer: "Uploaded trailer path",
   genres: "Category IDs · comma separated",
   audio: "Preview paths · comma separated",
   channels: "Channel IDs · comma separated",

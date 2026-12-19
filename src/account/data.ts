@@ -59,7 +59,9 @@ export const profile = cache(async () => {
       }
     >();
   dbCheck(error, "profile");
+  const avatar = await client.rpc("my_avatar");
   const defaults: Profile = {
+    photo: avatar.data || undefined,
     display_name: email.split("@")[0].slice(0, 60),
     avatar: "initials",
     language: "English",

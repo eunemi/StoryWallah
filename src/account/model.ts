@@ -6,6 +6,7 @@ export const avatars = [
   "frost",
 ] as const;
 export type Profile = {
+  photo?: string;
   display_name: string;
   avatar: (typeof avatars)[number];
   language: "English" | "Hindi";

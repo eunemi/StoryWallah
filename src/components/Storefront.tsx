@@ -1,4 +1,5 @@
 "use client";
+import { Trailer } from "@/media/Trailer";
 import Image from "next/image";
 import { useState } from "react";
 import {
@@ -118,6 +119,26 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
       <main id="main">
         <Hero items={featured} explore={explore} listen={setPreview} />
         <div className="wrap content">
+          {Array.from(
+            new Map(
+              [...featured, ...collections.flatMap((c) => c.items)].map((s) => [
+                s.id,
+                s,
+              ]),
+            ).values(),
+          )
+            .filter(
+              (s) => s.trailer && ["home", "both"].includes(s.placement || ""),
+            )
+            .map((s) => (
+              <Trailer
+                key={s.id}
+                src={s.trailer!}
+                poster={s.thumbnail}
+                title={s.trailerTitle || s.title}
+                description={s.trailerDescription}
+              />
+            ))}
           {!featured.length && (
             <section className="empty-results">
               <h1>Explore Stories</h1>

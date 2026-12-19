@@ -23,6 +23,10 @@ create role anon;
 create role authenticated;
 create role service_role bypassrls;
 create schema auth;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(bucket_id text,name text);
+alter table storage.objects enable row level security;
 create table auth.users(id uuid primary key default gen_random_uuid(),email_confirmed_at timestamptz,email text,created_at timestamptz default now(),banned_until timestamptz);
 create function auth.uid() returns uuid language sql stable as $$
  select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid
@@ -38,7 +42,7 @@ insert into public.customer_profiles(user_id,display_name,story_updates)
  select id,'Listener',true from auth.users limit 1;
 insert into public.saved_stories(user_id,story_id) select user_id,'emperor' from public.customer_profiles;
 SQL
-for migration in supabase/migrations/202612{19,20}*.sql; do sql -f "$migration"; done
+for migration in supabase/migrations/202612{19,20,21}*.sql; do sql -f "$migration"; done
 sql <<'SQL'
 do $$ begin
  if not exists(select from public.profiles join public.notification_preferences using(user_id) where story_updates)
@@ -51,6 +55,7 @@ sql -f supabase/seeds/development.sql
 sql -f supabase/tests/customer_policies.sql
 sql -f supabase/tests/commerce.sql
 sql -f supabase/tests/admin.sql
+sql -f supabase/tests/media.sql
 echo "Migration, policy, pricing, channel and entitlement tests passed."
 
 # The following simulated rows must commit across separate sessions, hence the isolated cluster.

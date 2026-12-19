@@ -29,6 +29,10 @@ export interface AccessPlan {
   available: boolean;
 }
 export interface AudioPreview {
+  description?: string;
+  episode?: number;
+  seconds?: number;
+  freeEpisode?: boolean;
   title: string;
   language: Language;
   url?: string;
@@ -47,6 +51,10 @@ export interface Story {
   shortDescription?: string;
   rating?: string;
   trailer?: string;
+  trailerTitle?: string;
+  trailerDescription?: string;
+  thumbnail?: string;
+  placement?: string;
   id: string;
   slug: string;
   title: string;

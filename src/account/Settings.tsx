@@ -1,4 +1,6 @@
 "use client";
+import { UploadBox } from "@/media/Upload";
+import { clearAvatar } from "@/media/actions";
 import { useActionState, useState } from "react";
 import { avatars, type Profile } from "./model";
 import { languages } from "@/domain/catalog";
@@ -12,6 +14,20 @@ export function Settings({ user, email }: { user: Profile; email: string }) {
   return (
     <form action={action} className="account-box preferences">
       <h2>Profile</h2>
+      {user.photo && (
+        <div className="flex items-center gap-3">
+          <Avatar {...user} /> Current photo
+        </div>
+      )}
+      <details>
+        <summary>Upload a private profile photo</summary>
+        <UploadBox fixed="avatar" multiple={false} />
+        {user.photo && (
+          <button type="button" onClick={() => clearAvatar()}>
+            Remove photo and use selected avatar
+          </button>
+        )}
+      </details>
       <fieldset>
         <legend>Avatar</legend>
         <div className="avatars">

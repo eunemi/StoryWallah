@@ -2,6 +2,7 @@
 import { guard, list } from "./server";
 import { fields, toggles, numeric, dates, choices, editable } from "./schema";
 import { revalidatePath } from "next/cache";
+import { embed } from "@/media/types";
 import Papa from "papaparse";
 export async function save(
   section: string,
@@ -12,10 +13,17 @@ export async function save(
   if (!editable(section, role) || !Object.hasOwn(fields, section))
     return { error: "Permission denied." };
   const payload: Record<string, unknown> = {};
+  if (section === "media" && action === "replace")
+    payload.replacement = String(input.replacement);
   if (input.id) payload.id = String(input.id);
   for (const k of fields[section].split(" ")) {
     if (!(k in input) || (k === "channels" && role === "finance")) continue;
     const raw = String(input[k] ?? "").trim();
+    if (k === "external_url" && raw && !embed(raw))
+      return {
+        error:
+          "Use https://youtu.be/VIDEO_ID, a YouTube watch URL or https://vimeo.com/ID.",
+      };
     const opts = choices(section, k);
     if (opts && !opts.includes(raw)) return { error: "Invalid " + k };
     if (

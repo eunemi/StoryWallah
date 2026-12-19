@@ -6,7 +6,7 @@ StoryWallah targets Supabase PostgreSQL 15 or newer. The application has three t
 | --- | --- | --- |
 | Visitor or public page, including a staff member browsing the store | Publishable key alone, with published data only | [Catalog](../src/backend/catalog.ts) and [Data API](../src/backend/database.ts) |
 | Signed-in account or staff action | Verified user session, scoped queries, explicit grants and row policies | [Account reads](../src/account/data.ts), [account actions](../src/account/actions.ts), [administration](../src/backend/administration.ts) |
-| Future trusted payment or access worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
+| Server-side storage service and future trusted payment or access worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
 
 The storefront has no order submission, webhook, invitation or activation endpoint. There is no live gateway adapter or job runner. Importing a worker module does not start a payment or send a message. The public guest bookmark route only accepts a bounded list of catalog IDs.
 
@@ -36,6 +36,7 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | [Operations](../supabase/migrations/202612190002_operations.sql) | Profile update, channel mapping, order preparation, capture, activation and access checks |
 | [Read models](../supabase/migrations/202612190003_read_models.sql) | Account history, saved catalog, search, facets, related stories, public offers and revision key |
 | [Administration](../supabase/migrations/202612200001_admin.sql) | [Staff workflows](admin.md), reporting, scheduled publication, media, gifts, restricted coupons and audit records |
+| [Media](../supabase/migrations/202612210001_media.sql) | [Private storage](storage.md), upload reservations, thumbnails, access checks, preview metadata and media replacement |
 
 ### Ownership and relations
 
@@ -52,7 +53,7 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 
 ## Catalog and pricing
 
-Publish by changing `visibility` from `draft` to `published`. Archive to remove a title from discovery. Lower rank values sort first. A null featured or trending rank excludes a title from that selection. Set a category's position in `story_categories` to choose the primary genre. Media paths must point to local artwork or previews, or start with `/storage/v1/object/public/catalog/` for a project-hosted public asset. Configure the Supabase URL before building so Next.js allows the correct image origin. Only put public previews and approved artwork in that bucket. Private episodes stay on Telegram.
+Publish by changing `visibility` from `draft` to `published`. Archive to remove a title from discovery. Lower rank values sort first. A null featured or trending rank excludes a title from that selection. Set a category's position in `story_categories` to choose the primary genre. New uploads use the [private media workflow](storage.md). Legacy media paths must point to local artwork or previews, or start with `/storage/v1/object/public/catalog/` for a project-hosted public asset. Configure the Supabase URL before building so Next.js allows the correct image origin. Only put public previews and approved artwork in that bucket. Private episodes stay on Telegram.
 
 Search uses literal case-insensitive terms, trigram indexes, language and category matches, price bounds and stable ordering. The server selects IDs before loading plans and media. Catalog pages contain eight stories. Account pages contain twelve rows, and the overview requests counts. Only bookmark IDs for visible cards are passed to the browser. Public home, facets, detail and related queries use a cache key containing the project, content revision and latest plan or bundle schedule boundary. A request reads the revision without caching. Editorial changes or the next availability transition select a new key. Customer data and arbitrary searches bypass shared caches.
 

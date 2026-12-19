@@ -5,6 +5,7 @@ import "@fontsource-variable/cinzel";
 import "./globals.css";
 import { ViewerProvider } from "@/account/Viewer";
 import { session } from "@/auth/server";
+import { Playback } from "@/components/Player";
 import { Shell } from "@/components/Shell";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +28,9 @@ export default async function Layout({
     <html lang="en">
       <body>
         <ViewerProvider account={(await session()) ? { ids: [] } : null}>
-          <Shell site={await design()}>{children}</Shell>
+          <Playback>
+            <Shell site={await design()}>{children}</Shell>
+          </Playback>
         </ViewerProvider>
       </body>
     </html>
