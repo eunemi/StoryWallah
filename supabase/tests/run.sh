@@ -42,7 +42,7 @@ insert into public.customer_profiles(user_id,display_name,story_updates)
  select id,'Listener',true from auth.users limit 1;
 insert into public.saved_stories(user_id,story_id) select user_id,'emperor' from public.customer_profiles;
 SQL
-for migration in supabase/migrations/202612{19,20,21}*.sql; do sql -f "$migration"; done
+for migration in supabase/migrations/202612{19,20,21,22}*.sql; do sql -f "$migration"; done
 sql <<'SQL'
 do $$ begin
  if not exists(select from public.profiles join public.notification_preferences using(user_id) where story_updates)
@@ -56,6 +56,7 @@ sql -f supabase/tests/customer_policies.sql
 sql -f supabase/tests/commerce.sql
 sql -f supabase/tests/admin.sql
 sql -f supabase/tests/media.sql
+sql -f supabase/tests/checkout.sql
 echo "Migration, policy, pricing, channel and entitlement tests passed."
 
 # The following simulated rows must commit across separate sessions, hence the isolated cluster.
@@ -104,3 +105,23 @@ do $$ begin
 end $$;
 SQL
 echo "Concurrent duplicate capture and simultaneous renewal tests passed."
+
+# Two customers review the same last-use coupon before either creates an order.
+sql -c "insert into sw_private.coupons(code,currency,fixed_minor,max_uses,active) values('LAST7','INR',100,1,true)"
+other=$(sql -c "select id from auth.users where id<>'$owner' limit 1")
+review_cart(){
+ local who="$1"
+ sql <<SQL
+set role service_role;
+with added as (select cart_service('$who',null,'add','{"entry":{"kind":"plan","id":"frost-month"}}','test')->'quote' q),
+review as (select cart_service('$who',null,'coupon',jsonb_build_object('revision',q->>'revision','code','LAST7'),'test')->'quote' q from added)
+select jsonb_build_object('revision',q->>'revision','review',q->>'review','accepted',true) from review;
+SQL
+}
+left=$(review_cart "$owner")
+right=$(review_cart "$other")
+one="select cart_service('$owner',null,'place','$left','test') ? 'order'"
+two="select cart_service('$other',null,'place','$right','test') ? 'order'"
+race "$one" "$two" f
+test "$(sql -c "select count(*) from orders where coupon_code='LAST7'")" = 1
+echo "Concurrent last-use coupon test passed."

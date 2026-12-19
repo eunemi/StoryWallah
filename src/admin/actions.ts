@@ -83,3 +83,27 @@ export async function lookup(group: string, term: string) {
         : ""),
   }));
 }
+export async function buildPackage(
+  category: string,
+  unit: string,
+  n: number,
+  currency: string,
+): Promise<{ plans?: string[]; error?: string }> {
+  const { client } = await guard("bundles");
+  if (
+    typeof category !== "string" ||
+    category.length > 100 ||
+    !["day", "month", "hour", "lifetime"].includes(unit) ||
+    !Number.isInteger(n) ||
+    n < 1 ||
+    n > 100000
+  )
+    return { error: "Check the collection and duration." };
+  const { data, error } = await client.rpc("package_plans", {
+    category: category.trim() || null,
+    unit,
+    n: unit === "lifetime" ? null : n,
+    cur: currency,
+  });
+  return error ? { error: "Could not select matching plans." } : data;
+}

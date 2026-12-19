@@ -1,5 +1,7 @@
 "use client";
+import { CartButton } from "@/cart/Controls";
 import { Trailer } from "@/media/Trailer";
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import {
@@ -213,8 +215,11 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
               ))}
             </div>
             <p className="note mt-4">
+              <Link href="/offers" className="text-gold underline">
+                Browse all offers →
+              </Link>{" "}
               {offers.length
-                ? "Checkout is unavailable."
+                ? "Select an offer to review the included stories."
                 : "No current offers."}
             </p>
           </section>
@@ -227,8 +232,18 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
             {money(panel.plan.priceMinor, panel.plan.currency)}
           </p>
           <p className="note mt-2">
-            Purchases are unavailable. Explore the included stories below.
+            Review exact episode ranges and durations in your cart. Only the
+            listed stories are included.
           </p>
+          <CartButton
+            input={{
+              op: "add",
+              entry: {
+                kind: panel.items.length > 1 ? "bundle" : "plan",
+                id: panel.plan.id,
+              },
+            }}
+          />
           {panel.items.map((s) => (
             <button
               key={s.id}

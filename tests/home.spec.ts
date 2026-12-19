@@ -46,7 +46,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await expect(summary).toContainText("90 days");
     await summary.getByText("Buy access").click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("Checkout unavailable");
+    await expect(dialog).toContainText("Add to cart");
     await expect(dialog).toContainText("₹289");
     await page.keyboard.press("Escape");
     const mobile = width < 1024;
@@ -120,7 +120,7 @@ test("Search, bookmarks, library persistence and navigation", async ({
   await page.locator("header").getByText("Offers").click();
   await expect(page.locator("#offers")).toBeInViewport();
   await page.getByText("Refund Policy").click();
-  await expect(dialog.getByText(/hasn’t been published/)).toBeVisible();
+  await expect(dialog.getByText(/Pending orders can be cancelled/)).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Legends of the Sky").click();
   await dialog.getByText("Garud Warrior", { exact: true }).click();

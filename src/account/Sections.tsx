@@ -1,3 +1,4 @@
+import { CartButton } from "@/cart/Controls";
 import { requestTime } from "@/account/data";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { ViewerProvider } from "./Viewer";
 import { storiesById } from "@/backend/catalog";
 import { wishlist } from "./data";
 import { status, type Access, type Connection, type Order } from "./model";
-import { money, storyPath } from "@/domain/catalog";
+import { money } from "@/domain/catalog";
 
 const date = (raw: string) =>
   new Date(raw).toLocaleDateString("en-IN", {
@@ -46,8 +47,8 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
         <BookOpen />
         <h2>Your library is empty</h2>
         <p>
-          Purchased stories and access dates will appear here when checkout
-          launches.
+          Purchased stories and access dates will appear here after your order
+          is confirmed.
         </p>
         <Link className="btn primary" href="/stories">
           Explore Stories <ArrowRight size={17} />
@@ -108,20 +109,20 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
           <button className="btn outline-btn" disabled>
             Open Telegram
           </button>
-          {story ? (
-            <Link
-              className="btn outline-btn"
-              href={storyPath(story) + "#plans-title"}
-            >
-              Renew access
-            </Link>
-          ) : (
-            <button className="btn outline-btn" disabled>
-              Renew access
-            </button>
-          )}
+          {story &&
+            !row.lifetime &&
+            ["active", "expired"].includes(state) &&
+            row.modern && (
+              <CartButton
+                input={{ op: "renew", renewal: row.id }}
+                label="Renew access"
+              />
+            )}
         </div>
-        <p>Channel access is unavailable. Renewal opens plan details only.</p>
+        <p>
+          Telegram delivery is pending. Review renewal prices and durations in
+          the cart.
+        </p>
       </article>
     );
   });
@@ -223,6 +224,11 @@ export function OrderList({ items }: { items: Order[] }) {
         {o.plan_name} · {date(o.created_at)}
       </p>
       <p>Order ID {o.id}</p>
+      {o.modern && (
+        <Link className="text-gold" href={"/orders/" + o.id}>
+          Order details →
+        </Link>
+      )}
       <dl className="facts">
         <div>
           <dt>Amount paid</dt>

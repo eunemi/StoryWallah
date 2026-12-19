@@ -6,9 +6,9 @@ StoryWallah targets Supabase PostgreSQL 15 or newer. The application has three t
 | --- | --- | --- |
 | Visitor or public page, including a staff member browsing the store | Publishable key alone, with published data only | [Catalog](../src/backend/catalog.ts) and [Data API](../src/backend/database.ts) |
 | Signed-in account or staff action | Verified user session, scoped queries, explicit grants and row policies | [Account reads](../src/account/data.ts), [account actions](../src/account/actions.ts), [administration](../src/backend/administration.ts) |
-| Server-side storage service and future trusted payment or access worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
+| Server-side checkout, storage service and future trusted payment or access worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
 
-The storefront has no order submission, webhook, invitation or activation endpoint. There is no live gateway adapter or job runner. Importing a worker module does not start a payment or send a message. The public guest bookmark route only accepts a bounded list of catalog IDs.
+The [checkout server action](checkout.md) submits orders through the restricted cart service. There is no public webhook, invitation or activation endpoint. There is no live gateway adapter or job runner. Importing a worker module does not start a payment or send a message. The public guest bookmark route only accepts a bounded list of catalog IDs.
 
 ## Installation and upgrades
 
@@ -37,6 +37,7 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | [Read models](../supabase/migrations/202612190003_read_models.sql) | Account history, saved catalog, search, facets, related stories, public offers and revision key |
 | [Administration](../supabase/migrations/202612200001_admin.sql) | [Staff workflows](admin.md), reporting, scheduled publication, media, gifts, restricted coupons and audit records |
 | [Media](../supabase/migrations/202612210001_media.sql) | [Private storage](storage.md), upload reservations, thumbnails, access checks, preview metadata and media replacement |
+| [Checkout](../supabase/migrations/202612220001_checkout.sql) | Guest and account carts, repricing, reservations, orders, free fulfillment and renewals |
 
 ### Ownership and relations
 
@@ -59,7 +60,7 @@ Search uses literal case-insensitive terms, trigram indexes, language and catego
 
 All supported currencies use two minor digits. The storefront's rupee bounds select INR plans. Price sorting groups currencies with INR first. The order transaction uses integer minor amounts and floors percentage discounts in basis points. The plan's original amount and selling amount determine displayed savings. Scheduled availability is inclusive at the start and exclusive at the end.
 
-For example, this creates a 30-day INR 130 offer for a published story with 1,600 episodes. Use a new plan ID for materially different terms. Matching verified channels are required before an order can be prepared.
+For example, this creates a 30-day INR 130 offer for a published story with 1,600 episodes. Use a new plan ID for materially different terms. The legacy prepare_order function requires verified coverage. Cart checkout snapshots intended mappings and permits pending delivery.
 
 ```sql
 insert into public.access_plans
@@ -72,11 +73,11 @@ from public.stories where slug='god-king-emperor' and episodes>=1600;
 
 ## Order and access invariants
 
-1. The internal preparation service derives user identity from the verified session. It accepts an idempotency key, plan or bundle ID and optional coupon or renewal reference. The database locks the selected resources, checks visibility, schedules, currency and ownership, then calculates totals. A matching replay returns the original order. A conflicting request using that key is rejected.
+1. The internal preparation service derives user identity from the verified session. Checkout uses the stored cart revision for idempotency and checks the reviewed quote. The database locks the selected resources, checks visibility, schedules, currency and ownership, then calculates totals. A matching replay returns the original order.
 2. Each item preserves name, range, price before order discounts, duration, activation, window, promotional conditions and mapped channels. Order-level discounts and final amounts are frozen separately. A verified channel must belong to the same story and fit entirely inside the plan. The union of enabled channels must cover the exact episode range. A channel cannot conceal selected episodes from members. Provision different channels when content boundaries change. Actual channel contents and bot permissions still require operational verification before enabling a channel.
 3. Only a future trusted gateway adapter should call the capture transaction after verifying the original signed event and matching its provider order. The transaction locks the order and checks currency, amount and payable state. Unique gateway transaction IDs, event IDs, item grants and job keys protect against replay. One transaction records the payment, marks the order paid, grants entitlements and queues fulfillment. A grant never marks Telegram delivery complete.
-4. Access uses UTC timestamps and half-open intervals. Hours and days use UTC arithmetic, months use calendar addition, and lifetime has no end. Immediate access starts at capture. First-join access remains pending until a verified account and recent joined membership exist for a purchased channel. Activation after an optional deadline fails. A renewal serializes on customer and plan and appends to the latest active or scheduled expiry. Independent purchases may overlap.
-5. The worker must recheck `channel_access` immediately before removal. A single active grant for the same customer and channel retains access. Expired, suspended, revoked, pending and future intervals do not count. The library computes effective expiry even if a worker is late. Leases, delivery retries, refunds, cancellation handling, coupon release for abandoned orders and periodic reconciliation still require workers in later phases.
+4. Access uses UTC timestamps and half-open intervals. Hours and days use UTC arithmetic, months use calendar addition, and lifetime has no end. Immediate access starts at capture. First-join access remains pending until a verified account and recent joined membership exist for a purchased channel. Activation after an optional deadline fails. A renewal serializes on customer and story and appends to the latest active or scheduled expiry. The cart blocks overlapping purchases.
+5. The worker must recheck `channel_access` immediately before removal. A single active grant for the same customer and channel retains access. Expired, suspended, revoked, pending and future intervals do not count. The library computes effective expiry even if a worker is late. Leases, delivery retries, refunds and periodic reconciliation still require workers in later phases.
 
 ## Permissions and checks
 

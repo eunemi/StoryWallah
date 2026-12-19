@@ -49,6 +49,7 @@ export const filters: Record<string, string[]> = {
   orders: [
     "pending",
     "payment_processing",
+    "free",
     "paid",
     "failed",
     "cancelled",
@@ -107,7 +108,7 @@ export const fields: Record<string, string> = {
   media: "name kind path alt",
   telegram: "story_id chat_id first_episode last_episode",
   offers:
-    "code campaign currency percent_bps fixed_minor minimum_minor per_customer max_uses story_id plan_id starts_at ends_at active",
+    "code campaign currency percent_bps fixed_minor minimum_minor cap_minor first_purchase per_customer max_uses story_id plan_id starts_at ends_at active",
   bundles:
     "title offer_type plans currency selling_minor starts_at ends_at active",
   sections: "title position size active",
@@ -140,6 +141,8 @@ export const defaults: Row = {
 };
 export const caption: Record<string, string> = {
   title: "Title",
+  cap_minor: "Maximum discount · minor units",
+  first_purchase: "First purchase only",
   external_url: "External URL · YouTube or Vimeo",
   placement: "Trailer placement",
   thumbnail: "Trailer thumbnail",
@@ -162,10 +165,10 @@ export const caption: Record<string, string> = {
   window_hours: "Activation window · hours",
   per_customer: "Limit per customer",
 };
-export const toggles = ["active", "featured", "maintenance"];
+export const toggles = ["active", "first_purchase", "featured", "maintenance"];
 export const dates = ["publish_at", "starts_at", "ends_at"];
 export const numeric =
-  "episodes first_episode last_episode featured_rank trending_rank position selling_minor original_minor renewal_minor duration_count window_hours size percent_bps fixed_minor minimum_minor per_customer max_uses days".split(
+  "episodes first_episode last_episode featured_rank trending_rank position selling_minor original_minor renewal_minor duration_count window_hours size percent_bps fixed_minor minimum_minor cap_minor per_customer max_uses days".split(
     " ",
   );
 export const choices = (s: string, k: string) =>

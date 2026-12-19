@@ -1,4 +1,5 @@
 "use client";
+import { Package } from "./Package";
 import { LibraryTools, AssetGrid, AssetEditor } from "@/media/Library";
 import { StoryAssets } from "@/media/StoryMedia";
 import { FilePreview } from "@/media/Upload";
@@ -697,6 +698,12 @@ function Editor({
         )}
         {can && (
           <>
+            {s === "bundles" && (
+              <Package
+                currency={String(value("currency"))}
+                select={(plans) => edit({ ...r, plans })}
+              />
+            )}
             <Picker
               keys={keys}
               role={role}

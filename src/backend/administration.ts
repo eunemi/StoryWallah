@@ -59,9 +59,9 @@ export async function publishStory(
   return checked(catalogId, data?.id, "published story", true);
 }
 const pricing = z.strictObject({
-  selling_minor: minor.positive(),
+  selling_minor: minor,
   original_minor: minor.nullable(),
-  renewal_minor: minor.positive().nullable(),
+  renewal_minor: minor.nullable(),
   active: z.boolean(),
 });
 export async function pricePlan(id: string, values: z.input<typeof pricing>) {

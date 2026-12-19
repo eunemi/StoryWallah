@@ -91,7 +91,22 @@ export async function subscriptions(
     .range(...range(page))
     .returns<Access[]>();
   dbCheck(error, "subscriptions");
-  return { rows: data ?? [], pages: Math.ceil((count ?? 0) / pageSize) };
+  const rows = data ?? [];
+  if (!rows.length) return { rows, pages: 0 };
+  const ids = await client
+    .from("entitlements")
+    .select("id")
+    .eq("user_id", id)
+    .in(
+      "id",
+      rows.map((row) => row.id),
+    );
+  dbCheck(ids.error, "purchase references");
+  const current = new Set(ids.data?.map((x) => x.id));
+  return {
+    rows: rows.map((row) => ({ ...row, modern: current.has(row.id) })),
+    pages: Math.ceil((count ?? 0) / pageSize),
+  };
 }
 export async function orders(page: number) {
   const { client, id } = await requireAccount();
@@ -107,7 +122,22 @@ export async function orders(page: number) {
     .range(...range(page))
     .returns<Order[]>();
   dbCheck(error, "orders");
-  return { rows: data ?? [], pages: Math.ceil((count ?? 0) / pageSize) };
+  const rows = data ?? [];
+  if (!rows.length) return { rows, pages: 0 };
+  const ids = await client
+    .from("orders")
+    .select("id")
+    .eq("user_id", id)
+    .in(
+      "id",
+      rows.map((row) => row.id),
+    );
+  dbCheck(ids.error, "purchase references");
+  const current = new Set(ids.data?.map((x) => x.id));
+  return {
+    rows: rows.map((row) => ({ ...row, modern: current.has(row.id) })),
+    pages: Math.ceil((count ?? 0) / pageSize),
+  };
 }
 export async function accountTotals() {
   const { client, id } = await requireAccount();

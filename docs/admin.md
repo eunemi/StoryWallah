@@ -2,7 +2,7 @@
 
 ## First owner
 
-Follow [Supabase setup](../README.md#enable-supabase), including the December 21 media migration. Register, verify the email address and independently confirm the intended owner's Auth UUID. A trusted database operator can provision that account once. Replace the placeholder before running this in the correct project's SQL editor.
+Follow [Supabase setup](../README.md#enable-supabase), through the December 22 checkout migration. Register, verify the email address and independently confirm the intended owner's Auth UUID. A trusted database operator can provision that account once. Replace the placeholder before running this in the correct project's SQL editor.
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -30,9 +30,9 @@ The [server](../src/admin/server.ts) checks each requested section. The [databas
 - Save stories as drafts, preview, then publish. A future UTC publish time delays storefront visibility. Archive hides the listing. Restore by saving a draft or publishing again. Disable categories to hide them and retain story links. Position controls ordering.
 - Follow the [media guide](storage.md) for private uploads, reuse, replacement, storage limits and cleanup. Use the linked-record picker to attach existing media.
 - Story CSV imports accept 1–100 rows up to 1 MB. Use exported column names. Matching IDs update records. Rows save independently, so check completed rows before retrying. Each filtered export returns at most 1,000 records. Narrow large exports with filters. Treat downloaded customer data as confidential.
-- Enter money in minor units and percentages in basis points. A ₹130 selling price is 13000 and 15% is 1500. Plan changes apply to future orders. Membership offers are fixed collections of 2–30 story plans with individual durations. There is no automatic billing. Coupons reserve usage at order preparation.
+- Enter money in minor units and percentages in basis points. A ₹130 selling price is 13000 and 15% is 1500. Plan changes apply to future orders. Membership offers are fixed collections of 2–30 story plans with individual durations. There is no automatic billing. Use the genre or all-access selector to assemble a fixed list of matching plans. Check inclusions before saving. Use scheduled plans for limited prices. A zero selling price makes the plan free. [Coupons](checkout.md) reserve usage when an order is created.
 - Appearance and Settings share one draft. Publishing replaces the public design and clears the draft. Homepage section edits and story rankings take effect separately. Preview cards show selected content and local artwork.
-- Customer grants, extensions and revocations change stored library access. They send no invitations and remove no Telegram members. Channel records and job attempts reflect stored data. Bot permission checks, retries and delivery await Phase 09. Payment records are read-only. Refunds, gateway reconciliation and checkout await gateway integration.
+- Customer grants, extensions and revocations change stored library access. They send no invitations and remove no Telegram members. Channel records and job attempts reflect stored data. Bot permission checks, retries and delivery await Phase 09. Payment records are read-only. Live charges, refunds and reconciliation await gateway integration.
 
 ## Report definitions
 

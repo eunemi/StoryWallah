@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { MergeCart } from "@/cart/Controls";
+import { guestKey } from "@/cart/service";
 import { design } from "@/admin/design";
 import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
@@ -27,6 +30,7 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
+        {(await session()) && (await cookies()).has(guestKey) && <MergeCart />}
         <ViewerProvider account={(await session()) ? { ids: [] } : null}>
           <Playback>
             <Shell site={await design()}>{children}</Shell>

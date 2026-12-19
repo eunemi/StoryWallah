@@ -1,17 +1,17 @@
 # StoryWallah
 
-Phase 06 adds [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connects the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments and Telegram delivery remain disabled.
+Phase 07 adds [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments and Telegram delivery remain disabled.
 
 ## What’s available
 
 - [Home](http://localhost:3000/) features four stories, genre shortcuts, collections, bookmarks and sample offers.
 - [Explore Stories](http://localhost:3000/stories) supports title, genre and language search, price bounds, story status, sorting, result counts, empty states and a mobile filter drawer. Eight results are returned per page.
 - [God King Emperor](http://localhost:3000/stories/god-king-emperor) in the development catalog demonstrates a 1,600-episode title, a ₹130 monthly offer, two English previews, time-based access plans and related stories. Each of the 13 published stories has its own URL, metadata, FAQs and plan selection. Unknown slugs return HTTP 404.
-- The desktop summary and mobile purchase bar update as plans change. Buy access opens a development notice showing the selection. No order or entitlement is created.
+- The desktop summary and mobile purchase bar update as plans change. Add a plan or [offer](http://localhost:3000/offers) to the [cart](http://localhost:3000/cart), then sign in for [checkout](http://localhost:3000/checkout). Positive totals create pending orders. Validated zero totals use separate fulfillment.
 - Preview controls include play, pause, seek, replay, volume, mute, speed, track selection and transcripts. Previews support a persistent mini-player and verified uploads from private storage. Legacy local files and public catalog URLs remain supported. Unconfigured tracks show an unavailable state and failed loads can be retried.
 - [Sign in](http://localhost:3000/login), [registration](http://localhost:3000/register), email verification, password recovery and optional Google sign-in share the storefront design. Signing in from a plan returns you to that story with the available plan selected.
 - [Account](http://localhost:3000/account) shows active and expired access counts, orders, Telegram status and saved stories. Open the account menu on phones or use the desktop sidebar.
-- [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Receipt downloads, checkout and Telegram changes are unavailable.
+- [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Eligible purchases support renewal from the library. Receipt downloads and Telegram changes are unavailable.
 - [Saved stories](http://localhost:3000/account/saved) sync across signed-in sessions. [Settings](http://localhost:3000/account/settings) includes a display name, a choice of avatars, read-only verified email, a password reset link, language and notification preferences. Preferences are stored. Notification delivery is pending. [Support](http://localhost:3000/account/support) offers self-service help.
 
 See the [desktop catalog](docs/screenshots/phase02-catalog-desktop.jpg), [desktop story](docs/screenshots/phase02-emperor-desktop.jpg) and [mobile story](docs/screenshots/phase02-emperor-mobile.jpg).
@@ -126,6 +126,6 @@ Guest bookmark controls save story IDs under `storywallah:saved:v1` in browser s
 ## Integration boundaries for later phases
 
 - Use the server-side role guards for all staff screens. Keep payment secrets, bot configuration and private channels off the client.
-- Supply a verified payment provider adapter, authenticated webhook handling, reconciliation and refund processing before enabling checkout. Pricing and access are recomputed from database records.
+- Supply a verified payment provider adapter, authenticated webhook handling, reconciliation and refund processing before enabling live charges. Pricing and access are recomputed from database records.
 - Add Telegram bot verification, membership checks, queue workers and retry handling before granting or revoking access. Recheck overlapping grants at removal time.
 - Configure verified support contacts, notification delivery, approved policies and real content before launch.

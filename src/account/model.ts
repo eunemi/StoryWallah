@@ -14,6 +14,7 @@ export type Profile = {
   access_reminders: boolean;
 };
 export type Access = {
+  modern?: boolean;
   id: string;
   story_id: string;
   story_title: string;
@@ -34,6 +35,7 @@ export type Access = {
     | "pending_fulfillment";
 };
 export type Order = {
+  modern?: boolean;
   id: string;
   story_title: string;
   plan_name: string;
@@ -43,6 +45,7 @@ export type Order = {
   payment_status:
     | "pending"
     | "successful"
+    | "free"
     | "paid"
     | "payment_processing"
     | "partially_refunded"

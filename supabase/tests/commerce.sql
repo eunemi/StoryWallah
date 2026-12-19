@@ -82,6 +82,8 @@ begin
  if not public.record_capture(oid,'test','tx','evt',11700,'INR') or public.record_capture(oid,'test','tx','evt',11700,'INR')
   or public.record_capture(oid,'test','tx','evt-extra',11700,'INR') then raise exception 'Idempotency failed'; end if;
  select id,expires_at into strict e,t from public.entitlements where item_id=i;
+ if public.channel_access(u,ch) then raise exception 'Unverified customer';end if;
+ insert into public.telegram_accounts(user_id,telegram_user_id) values(u,574010);
  if t is distinct from now()+interval '30 days' or not public.channel_access(u,ch)
   or (select count(*) from sw_private.fulfillment_jobs where entitlement_id=e and kind='grant')<>1
  then raise exception 'Incorrect fulfillment'; end if;
@@ -99,7 +101,7 @@ begin
  begin
   perform public.activate_join(bad,u,ch); raise exception 'Unverified join';
  exception when insufficient_privilege then null; end;
- insert into public.telegram_accounts(user_id,telegram_user_id) values(u,574010);
+
  insert into sw_private.channel_memberships(channel_id,user_id,status,last_verified_at) values(ch,u,'joined',now());
  if not public.activate_join(bad,u,ch) or public.activate_join(bad,u,ch) then raise exception 'Join replay'; end if;
  update public.entitlements set starts_at=now()-interval '30 days',expires_at=now() where id=e;

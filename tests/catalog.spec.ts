@@ -149,7 +149,9 @@ test("Preview transport, speed, volume, multiple tracks, and card navigation", a
     .poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime))
     .toBeGreaterThan(0);
   await page.getByText("How will I receive my episodes?").click();
-  await expect(page.getByText(/When checkout launches/)).toBeVisible();
+  await expect(
+    page.getByText(/Private channels require verified ownership/),
+  ).toBeVisible();
   await page.locator(".collection .card-actions a").first().click();
   await expect(page).toHaveURL(/queen-of-frost$/);
 });

@@ -24,7 +24,7 @@ const faq = [
   ],
   [
     "How will I receive my episodes?",
-    "When checkout launches, a verified payment will unlock an invitation to a private Telegram channel. Premium episodes will stay on Telegram.",
+    "Private channels require verified ownership and payment or an authorized free order. Telegram delivery is pending.",
   ],
   [
     "How long will access last?",
@@ -32,7 +32,7 @@ const faq = [
   ],
   [
     "Can I purchase a plan now?",
-    "Checkout, payments and private channel invitations are unavailable in this development preview.",
+    "You can review a cart and place an order. Live payments and private channel invitations are unavailable.",
   ],
 ];
 export function StoryDetails({

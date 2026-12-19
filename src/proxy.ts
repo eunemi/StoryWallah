@@ -49,6 +49,9 @@ export const config = {
   matcher: [
     "/",
     "/stories/:path*",
+    "/cart",
+    "/checkout",
+    "/orders/:path*",
     "/account/:path*",
     "/admin/:path*",
     "/login",

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LibraryBig, Menu, Search, UserRound } from "lucide-react";
+import { ShoppingBag, LibraryBig, Menu, Search, UserRound } from "lucide-react";
 import { Dialog } from "./Dialogs";
 import { Library } from "./LibraryDialog";
 import { useViewer } from "@/account/Viewer";
@@ -14,7 +14,8 @@ const info = {
   "Social Channels": "Official social links haven’t been published yet.",
   "Privacy Policy": "The privacy policy hasn’t been published yet.",
   "Terms and Conditions": "Terms and conditions haven’t been published yet.",
-  "Refund Policy": "The refund policy hasn’t been published yet.",
+  "Refund Policy":
+    "Pending orders can be cancelled before payment. Free orders have no amount to refund. Live payments are unavailable. Contact support for billing questions.",
 };
 type Info = keyof typeof info;
 function Brand({ logo }: { logo?: string }) {
@@ -119,6 +120,9 @@ export function Shell({
             >
               <Search size={22} />
             </Link>
+            <Link href="/cart" aria-label="Shopping cart" className="icon-btn">
+              <ShoppingBag size={21} />
+            </Link>
             {signIn}
             <button
               className="icon-btn menu-btn"
@@ -151,7 +155,7 @@ export function Shell({
           <div>
             <Brand logo={site.logo} />
             <p>{site.footer || "Audio stories for every imagination."}</p>
-            <p>Development preview · Checkout unavailable</p>
+            <p>Live payments and Telegram delivery pending</p>
           </div>
           <div>
             <h2>Discover</h2>

@@ -7,6 +7,8 @@ import { parseFilters } from "@/backend/catalog";
 const allowed = new Set([
   ...pages.map(route),
   "/",
+  "/cart",
+  "/checkout",
   "/account",
   "/account/library",
   "/account/orders",
@@ -25,6 +27,7 @@ export async function destination(value: unknown): Promise<string> {
   )
     return fallback;
   const [path, query] = value.split("?");
+  if (/^\/orders\/[0-9a-f-]{36}$/.test(path)) return path;
   if (allowed.has(path)) return path;
   const params = new URLSearchParams(query);
   if (path === "/stories")

@@ -1,4 +1,5 @@
 "use client";
+import { CartButton } from "@/cart/Controls";
 import { useState } from "react";
 import { useViewer } from "@/account/Viewer";
 import Link from "next/link";
@@ -45,7 +46,9 @@ export function PlanSelector({
       <div>
         <section aria-labelledby="plans-title">
           <h2 id="plans-title">Choose an access plan</h2>
-          <p className="note">Checkout is unavailable in this preview.</p>
+          <p className="note">
+            Select a plan to review it before adding to your cart.
+          </p>
           <fieldset className="plan-list">
             <legend className="sr-only">Available plans</legend>
             {story.plans.map((p) => (
@@ -108,7 +111,7 @@ export function PlanSelector({
           {purchase}
           <small>
             <LockKeyhole size={14} />
-            Development preview only
+            Secure order review
           </small>
         </aside>
       )}
@@ -118,13 +121,13 @@ export function PlanSelector({
             <strong>
               {money(plan.priceMinor, plan.currency)} · {duration(plan)}
             </strong>
-            <span>Preview only</span>
+            <span>Review your plan</span>
           </div>
           {purchase}
         </div>
       )}
       {review && plan && (
-        <Dialog close={() => setReview(false)} title="Checkout unavailable">
+        <Dialog close={() => setReview(false)} title="Review your plan">
           <p className="text-gold mb-3">
             {story.title} · {plan.name}
           </p>
@@ -133,9 +136,12 @@ export function PlanSelector({
             {money(plan.priceMinor, plan.currency)}
           </p>
           <p className="note mt-4">
-            This is a development preview. Payments and private Telegram access
-            are unavailable. No order has been placed.
+            Live payments and Telegram delivery are unavailable. No order has
+            been placed.
           </p>
+          <CartButton
+            input={{ op: "add", entry: { kind: "plan", id: plan.id } }}
+          />
           {!signedIn && (
             <Link
               href={
