@@ -9,7 +9,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
     "format": "prettier --write src tests *.ts *.mjs",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "telegram:setup": "node --env-file-if-exists=.env.local scripts/telegram.mjs",
+    "telegram:worker": "node --env-file-if-exists=.env.local scripts/telegram-worker.mjs"
   },
   "private": true,
   "dependencies": {
@@ -20,9 +22,11 @@
     "@types/papaparse": "^5.5.3",
     "file-type": "^22.4.0",
     "framer-motion": "^15.0.3",
+    "grammy": "^1.48.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "papaparse": "^5.7.2",
+    "razorpay": "^2.9.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",

@@ -1,5 +1,6 @@
+import { paymentStatus, settings } from "@/payments/config";
 import { Basket } from "@/cart/Basket";
-import { cart, paymentStatus } from "@/cart/service";
+import { cart } from "@/cart/service";
 import { requireAccount } from "@/auth/server";
 export const metadata = {
   title: "Checkout | StoryWallah",
@@ -15,6 +16,7 @@ export default async function Page() {
       email={user?.email}
       checkout
       payment={paymentStatus()}
+      enabled={!!settings()}
     />
   );
 }

@@ -15,7 +15,7 @@ const info = {
   "Privacy Policy": "The privacy policy hasn’t been published yet.",
   "Terms and Conditions": "Terms and conditions haven’t been published yet.",
   "Refund Policy":
-    "Pending orders can be cancelled before payment. Free orders have no amount to refund. Live payments are unavailable. Contact support for billing questions.",
+    "Pending orders can be cancelled before starting payment. Free orders have no amount to refund. Full refunds revoke access for that order. Partial refunds retain access. Contact support for billing questions.",
 };
 type Info = keyof typeof info;
 function Brand({ logo }: { logo?: string }) {
@@ -155,7 +155,7 @@ export function Shell({
           <div>
             <Brand logo={site.logo} />
             <p>{site.footer || "Audio stories for every imagination."}</p>
-            <p>Live payments and Telegram delivery pending</p>
+            <Link href="/account/telegram">Connect Telegram</Link>
           </div>
           <div>
             <h2>Discover</h2>

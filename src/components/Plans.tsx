@@ -136,8 +136,8 @@ export function PlanSelector({
             {money(plan.priceMinor, plan.currency)}
           </p>
           <p className="note mt-4">
-            Live payments and Telegram delivery are unavailable. No order has
-            been placed.
+            A verified Telegram account is required to join. No order has been
+            placed.
           </p>
           <CartButton
             input={{ op: "add", entry: { kind: "plan", id: plan.id } }}

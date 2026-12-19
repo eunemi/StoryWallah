@@ -361,3 +361,49 @@
   gap: 20px;
   align-items: start;
 }
+.shop-total .shop-stack {
+  overflow-wrap: anywhere;
+}
+.shop-total .shop-stack .btn {
+  white-space: normal;
+  min-height: 46px;
+}
+@media print {
+  body:has(.order-entry) :is(header, footer, button, nav, a) {
+    display: none !important;
+  }
+  body:has(.order-entry),
+  .shop:has(.order-entry) * {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+  }
+  .shop-total {
+    position: static;
+  }
+}
+.tg-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.tg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #ffffff21;
+  padding: 18px 0;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.tg-row .tg-actions {
+  margin: 0;
+}
+.tg-row span,
+.tg-actions strong {
+  color: #efc67b;
+}

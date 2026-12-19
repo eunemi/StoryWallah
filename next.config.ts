@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  serverExternalPackages: ["razorpay", "grammy"],
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   devIndicators: false,

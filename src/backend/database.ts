@@ -56,6 +56,8 @@ type PublicQuery =
   | "catalog_bundles"
   | "related_stories";
 type Internal =
+  | "telegram_service"
+  | "gateway_service"
   | "cart_service"
   | "prepare_order"
   | "record_capture"

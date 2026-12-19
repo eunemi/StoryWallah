@@ -58,10 +58,3 @@ export async function cart(input: Command, write = false): Promise<Result> {
     };
   }
 }
-export function paymentStatus() {
-  return process.env.RAZORPAY_KEY_ID &&
-    process.env.RAZORPAY_KEY_SECRET &&
-    process.env.RAZORPAY_WEBHOOK_SECRET
-    ? "Gateway credentials present. Live payments remain disabled."
-    : "Payment gateway not configured. No money will be collected.";
-}

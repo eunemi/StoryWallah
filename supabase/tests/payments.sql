@@ -1,0 +1,55 @@
+begin;
+do $$
+declare u uuid;v uuid;q jsonb;d jsonb;r jsonb;evt jsonb;one uuid:=gen_random_uuid();oid uuid;request jsonb;report jsonb;
+begin
+ select id into u from auth.users limit 1;
+ select id into v from auth.users where id<>u limit 1;
+ insert into public.user_roles(user_id,role) values(u,'finance') on conflict(user_id) do update set role='finance';
+ insert into sw_private.coupons(code,currency,fixed_minor,active) values('PAYTEST','INR',900,true);
+ q:=public.cart_service(u,null,'add','{"entry":{"kind":"bundle","id":"legends"}}','ip')->'quote';
+ q:=public.cart_service(u,null,'coupon',jsonb_build_object('revision',q->>'revision','code','PAYTEST'),'ip')->'quote';
+ oid:=(public.cart_service(u,null,'place',jsonb_build_object('revision',q->>'revision','review',q->>'review','accepted',true),'ip')->>'order')::uuid;
+ d:=jsonb_build_object('id',oid);
+ begin perform public.gateway_service('start','test',v,d);raise exception 'cross-account';exception when insufficient_privilege then null;end;
+ r:=public.gateway_service('start','test',u,d);
+ if r->>'amount' is distinct from '16000' or r->>'fresh' is distinct from 'true' then raise exception 'quote %',r;end if;
+ if public.gateway_service('start','test',u,d)->>'fresh' is distinct from 'false' then raise exception 'duplicate';end if;
+ begin perform public.gateway_service('customer','live',u,d);raise exception 'mode';exception when insufficient_privilege then null;end;
+ perform public.gateway_service('bind','test',null,d||'{"gateway":"order_Test"}');
+ report:=d||'{"gateway":"order_Test","amount":16000,"currency":"INR","payment":"pay_Test","state":"captured","method":"upi","source":"webhook","refunds":[]}';
+ begin perform public.gateway_service('observe','test',null,report||'{"amount":1}');raise exception 'price';exception when others then if sqlerrm<>'Gateway mismatch' then raise;end if;end;
+ begin perform public.gateway_service('observe','test',null,report||'{"currency":"USD"}');raise exception 'currency';exception when others then if sqlerrm<>'Gateway mismatch' then raise;end if;end;
+ perform public.gateway_service('observe','test',null,report||'{"state":"failed"}');
+ perform public.gateway_service('observe','test',null,report||'{"state":"authorized"}');
+ if exists(select from public.entitlements where user_id=u) then raise exception 'unpaid access';end if;
+ evt:='{"event":"evt1","digest":"hash1","kind":"payment.captured","reference":"pay_Test"}';
+ perform public.gateway_service('receive','test',null,evt);
+ perform public.gateway_service('observe','test',null,report);
+ perform public.gateway_service('finish','test',null,evt);
+ if public.gateway_service('receive','test',null,evt)->>'done' is distinct from 'true' then raise exception 'dedup';end if;
+ perform public.gateway_service('observe','test',null,report);
+ perform public.gateway_service('observe','test',null,report||'{"state":"failed"}');
+ if (select count(*) from sw_private.fulfillment_jobs where kind='grant')<>2 or (select count(*) from public.entitlements where user_id=u)<>2
+ or (select count(*) from sw_private.coupon_redemptions where order_id=oid)<>1 or (select status from public.orders where id=oid)<>'paid' then raise exception 'capture';end if;
+ perform set_config('request.jwt.claims',json_build_object('sub',u)::text,true);
+ if public.payment_summary(oid)->>'reference' is distinct from 'pay_Test' or jsonb_array_length(public.admin_list('payments','order_Test'))<>1 then raise exception 'receipt/admin';end if;
+ perform set_config('request.jwt.claims',json_build_object('sub',v)::text,true);
+ if public.payment_summary(oid) is not null then raise exception 'leak';end if;
+ request:=d||jsonb_build_object('request',one,'amount',500,'version',0,'reason','Test request');
+ begin perform public.gateway_service('request','test',v,request);raise exception 'role';exception when insufficient_privilege then null;end;
+ perform public.gateway_service('request','test',u,request);
+ perform public.gateway_service('request','test',u,request);
+ begin perform public.gateway_service('request','test',u,request||jsonb_build_object('request',gen_random_uuid()));raise exception 'concurrent refunds';exception when unique_violation then null;end;
+ perform public.gateway_service('observe','test',null,report||jsonb_build_object('refunds',jsonb_build_array(jsonb_build_object('id','rfnd_1','receipt',one,'amount',500,'status','failed'))));
+ if (select status from public.orders where id=oid)<>'paid' then raise exception 'failed refund';end if;
+ perform public.gateway_service('observe','test',null,report||'{"refunds":[{"id":"rfnd_2","amount":500,"status":"processed"}]}');
+ if (select status from public.orders where id=oid)<>'partially_refunded' or exists(select from public.entitlements where status='revoked') then raise exception 'partial';end if;
+ perform public.gateway_service('observe','test',null,report||'{"refunds":[{"id":"rfnd_3","amount":15500,"status":"processed"}]}');
+ perform public.gateway_service('observe','test',null,report);
+ if (select status from public.orders where id=oid)<>'refunded' or (select count(*) from public.entitlements where status='revoked')<>2 then raise exception 'full';end if;
+end $$;
+set local role authenticated;
+do $$ begin
+ begin perform public.gateway_service('observe','test',null,'{}');raise exception 'direct client access';exception when insufficient_privilege then null;end;
+end $$;
+rollback;

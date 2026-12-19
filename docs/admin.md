@@ -2,7 +2,7 @@
 
 ## First owner
 
-Follow [Supabase setup](../README.md#enable-supabase), through the December 22 checkout migration. Register, verify the email address and independently confirm the intended owner's Auth UUID. A trusted database operator can provision that account once. Replace the placeholder before running this in the correct project's SQL editor.
+Follow [Supabase setup](../README.md#enable-supabase), through the December 24 Telegram migration. Register, verify the email address and independently confirm the intended owner's Auth UUID. A trusted database operator can provision that account once. Replace the placeholder before running this in the correct project's SQL editor.
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -32,7 +32,7 @@ The [server](../src/admin/server.ts) checks each requested section. The [databas
 - Story CSV imports accept 1–100 rows up to 1 MB. Use exported column names. Matching IDs update records. Rows save independently, so check completed rows before retrying. Each filtered export returns at most 1,000 records. Narrow large exports with filters. Treat downloaded customer data as confidential.
 - Enter money in minor units and percentages in basis points. A ₹130 selling price is 13000 and 15% is 1500. Plan changes apply to future orders. Membership offers are fixed collections of 2–30 story plans with individual durations. There is no automatic billing. Use the genre or all-access selector to assemble a fixed list of matching plans. Check inclusions before saving. Use scheduled plans for limited prices. A zero selling price makes the plan free. [Coupons](checkout.md) reserve usage when an order is created.
 - Appearance and Settings share one draft. Publishing replaces the public design and clears the draft. Homepage section edits and story rankings take effect separately. Preview cards show selected content and local artwork.
-- Customer grants, extensions and revocations change stored library access. They send no invitations and remove no Telegram members. Channel records and job attempts reflect stored data. Bot permission checks, retries and delivery await Phase 09. Payment records are read-only. Live charges, refunds and reconciliation await gateway integration.
+- Use the [Telegram setup guide](telegram.md) to verify private channels and attach them to plans. Revocations, expiry and account suspension trigger membership checks. Manual gifts are library records only. Open Payments → Details for the provider references, verification source, refund status and reconciliation actions. Owners, administrators and finance managers can request refunds using the [payment runbook](../README.md#razorpay-website-checkout). CSV exports include up to 1,000 matching records. Narrow date ranges for larger exports.
 
 ## Report definitions
 

@@ -58,6 +58,8 @@ import {
   columns,
   type Row,
 } from "./schema";
+import { ChannelControls } from "@/telegram/Controls";
+import { PaymentAdmin } from "@/payments/Admin";
 import { save, exportRows } from "./actions";
 import type { Query } from "./server";
 import { logout } from "@/auth/actions";
@@ -332,7 +334,8 @@ export function Records({
       {s === "telegram" && (
         <p className="hint">
           Channel contents are fixed after creation. Use Plans to assign
-          verified ranges. Bot checks and delivery are offline until Phase 09.
+          verified ranges. Save a private channel, reopen it, then verify and
+          enable it. The bot needs invitation and member restriction rights.
         </p>
       )}
       {s === "media" && (
@@ -345,8 +348,7 @@ export function Records({
       )}
       {["customers", "access"].includes(s) && (
         <p className="hint">
-          Access actions change stored records only. Telegram delivery is
-          offline.
+          Channel updates are processed in the delivery queue.
         </p>
       )}
       {s === "analytics" && <h3>Sales by story and plan · all time</h3>}
@@ -689,12 +691,12 @@ function Editor({
             Copy media path
           </button>
         )}
-        {["orders", "payments"].includes(s) && (
-          <p>
-            Gateway integration pending.{" "}
-            <button disabled>Refund unavailable</button>{" "}
-            <button disabled>Reconciliation unavailable</button>
-          </p>
+        {s === "telegram" && r.id && <ChannelControls id={String(r.id)} />}
+        {s === "payments" && r.mode && (
+          <PaymentAdmin key={String(r.id)} row={r} />
+        )}
+        {s === "orders" && role !== "support" && (
+          <Link href={"/admin/payments?q=" + r.id}>View payments →</Link>
         )}
         {can && (
           <>

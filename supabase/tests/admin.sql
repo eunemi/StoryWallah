@@ -23,7 +23,7 @@ begin
  perform public.admin_save('stories',jsonb_build_object('id',s),'published');
  if public.catalog_stories(array[s])->0->>'title' is distinct from 'Updated' then raise exception 'Publication failure'; end if;
  perform public.admin_save('stories',jsonb_build_object('id',s),'duplicate');
- p:=public.admin_save('plans',jsonb_build_object('name','Eight hours','story_id',s,'duration_count',8,'duration_unit','hour','first_episode',1,'last_episode',30,'selling_minor',13000,'active',true));
+ p:=public.admin_save('plans',jsonb_build_object('name','Eight hours','story_id',s,'duration_count',8,'duration_unit','hour','first_episode',1,'last_episode',30,'selling_minor',0,'active',true));
  begin
   perform public.admin_save('plans',jsonb_build_object('id',p,'last_episode',31));raise exception 'Bad range';
  exception when check_violation then null;end;

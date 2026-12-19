@@ -5,7 +5,8 @@ import Link from "next/link";
 import { requireAccount } from "@/auth/server";
 import { money } from "@/domain/catalog";
 import { CartButton } from "@/cart/Controls";
-import { paymentStatus } from "@/cart/service";
+import { paymentStatus, settings } from "@/payments/config";
+import { PaymentControls, Receipt } from "@/payments/Checkout";
 import { lengthLabel } from "@/cart/model";
 export const metadata = {
   title: "Order details | StoryWallah",
@@ -39,6 +40,12 @@ export default async function Page({
     .maybeSingle();
   if (error) throw Error("Unable to load this order");
   if (!o) notFound();
+  const { data: summary } = await user.client.rpc("payment_summary", {
+    oid: id,
+  });
+  const processing = o.status === "payment_processing";
+  const config = settings();
+  const enabled = config && (!summary || summary.mode === config.mode);
   const expired =
     o.status === "pending" &&
     o.expires_at &&
@@ -52,7 +59,13 @@ export default async function Page({
         <h1>
           {expired
             ? "Payment window expired"
-            : states[o.status] || "Order details"}
+            : processing
+              ? summary?.attempt === "failed"
+                ? "Payment failed"
+                : summary?.attempt === "authorized"
+                  ? "Payment under verification"
+                  : "Payment pending"
+              : states[o.status] || "Order details"}
         </h1>
       </div>
       <div className="shop-layout">
@@ -79,7 +92,7 @@ export default async function Page({
               </div>
             ))}
           </article>
-          {["free", "paid"].includes(o.status) && (
+          {["free", "paid", "partially_refunded"].includes(o.status) && (
             <section className="shop-box">
               <h2>
                 {o.fulfillment_status === "fulfilled"
@@ -89,8 +102,11 @@ export default async function Page({
                     : "Access activation pending"}
               </h2>
               <p>
-                Private channels require verified Telegram ownership. Automated
-                delivery is unavailable.
+                {o.fulfillment_status === "pending"
+                  ? "Telegram access is awaiting fulfillment. "
+                  : ""}{" "}
+                Private channels require verified Telegram ownership.{" "}
+                <Link href="/account/telegram">Manage invitations →</Link>
               </p>
               <Link href="/account/library">My Library →</Link>
             </section>
@@ -112,19 +128,46 @@ export default async function Page({
               <dd>{money(o.paid_minor, o.currency)}</dd>
             </div>
           </dl>
-          {o.status === "pending" && !expired && (
+          {summary?.paid && (
+            <section className="shop-stack">
+              <h3>
+                {summary.mode === "test" ? "Test receipt" : "Payment receipt"}
+              </h3>
+              <p>{summary.reference}</p>
+              <p>{new Date(summary.paid).toUTCString()}</p>
+              <p>Refunded · {money(summary.refunded, o.currency)}</p>
+              {summary.pending && <p>Refund pending</p>}
+              <Receipt />
+            </section>
+          )}
+          {(processing || o.status === "pending") && !expired && (
             <>
-              <p>{paymentStatus()}</p>
-              {o.expires_at && (
+              <p>
+                {config && !enabled
+                  ? "Order belongs to a different payment environment."
+                  : paymentStatus()}
+              </p>
+              {!processing && o.expires_at && (
                 <p>Reservation ends {new Date(o.expires_at).toUTCString()}</p>
               )}
-              <button className="btn primary" disabled>
-                Payment unavailable
-              </button>
-              <CartButton
-                label="Cancel order"
-                input={{ op: "cancel", order: id }}
-              />
+              {enabled && (
+                <PaymentControls
+                  id={id}
+                  email={user.email || ""}
+                  processing={processing}
+                  attempt={summary?.attempt}
+                  label={money(o.total_minor, o.currency)}
+                  description={o.order_items
+                    .map((i) => i.story_title + " · " + i.plan_name)
+                    .join(", ")}
+                />
+              )}
+              {!processing && (
+                <CartButton
+                  label="Cancel order"
+                  input={{ op: "cancel", order: id }}
+                />
+              )}
             </>
           )}
           <Link href="/account/support">Get support →</Link>

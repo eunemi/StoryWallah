@@ -1,6 +1,6 @@
 # StoryWallah
 
-Phase 07 adds [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments and Telegram delivery remain disabled.
+Phase 09 adds [Telegram linking and private channel delivery](docs/telegram.md). Phase 08 integrates [Razorpay website checkout](#razorpay-website-checkout), reconciliation, printable receipts and authorized refunds. Phase 07 added [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments default to disabled. Delivery requires a configured bot and scheduled worker.
 
 ## What’s available
 
@@ -11,7 +11,7 @@ Phase 07 adds [database carts, offers, checkout and renewals](docs/checkout.md).
 - Preview controls include play, pause, seek, replay, volume, mute, speed, track selection and transcripts. Previews support a persistent mini-player and verified uploads from private storage. Legacy local files and public catalog URLs remain supported. Unconfigured tracks show an unavailable state and failed loads can be retried.
 - [Sign in](http://localhost:3000/login), [registration](http://localhost:3000/register), email verification, password recovery and optional Google sign-in share the storefront design. Signing in from a plan returns you to that story with the available plan selected.
 - [Account](http://localhost:3000/account) shows active and expired access counts, orders, Telegram status and saved stories. Open the account menu on phones or use the desktop sidebar.
-- [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Eligible purchases support renewal from the library. Receipt downloads and Telegram changes are unavailable.
+- [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Eligible purchases support renewal from the library. Captured Razorpay orders include printable receipts. Connect Telegram and request personal invitations from Telegram settings.
 - [Saved stories](http://localhost:3000/account/saved) sync across signed-in sessions. [Settings](http://localhost:3000/account/settings) includes a display name, a choice of avatars, read-only verified email, a password reset link, language and notification preferences. Preferences are stored. Notification delivery is pending. [Support](http://localhost:3000/account/support) offers self-service help.
 
 See the [desktop catalog](docs/screenshots/phase02-catalog-desktop.jpg), [desktop story](docs/screenshots/phase02-emperor-desktop.jpg) and [mobile story](docs/screenshots/phase02-emperor-mobile.jpg).
@@ -66,7 +66,47 @@ The [server auth client](src/auth/server.ts) uses HTTP-only, SameSite Lax cookie
 
 [Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) restricts customer reads to the owner. Customers can edit their profile and add or remove their bookmarks. Orders, story access, roles and verified connections are read-only to them. Missing role assignments default to `customer`. A trusted database operator [provisions the first owner](docs/admin.md#first-owner). The owner assigns staff roles. Registration metadata never grants privileges.
 
-The [Telegram page](http://localhost:3000/account/telegram) is a preview. For Phase 09, issue a random 32-byte token on the authenticated server, invalidate earlier outstanding challenges and store only its SHA-256 digest in `sw_private.telegram_link_tokens`. Challenges expire within ten minutes. Verify the bot event and Telegram numeric sender ID, require account-owner confirmation, then consume the unexpired unused challenge and create the connection atomically. The schema enforces one connection per customer and Telegram ID. Require fresh authentication for disconnect or reconnect. Never accept a username as proof. No pairing endpoints, bot or channel invitations are enabled.
+## Telegram setup
+
+Follow the [BotFather, channel and worker guide](docs/telegram.md). Configure TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_WEBHOOK_SECRET and TELEGRAM_WORKER_SECRET on the server. Use separate random secrets, HTTPS and a dedicated test bot. Run `npm run telegram:setup` once per webhook deployment and supervise `npm run telegram:worker` continuously. Verify each private channel in Admin before activating its plans. See [Telegram settings](http://localhost:3000/account/telegram) to begin a ten-minute connection challenge. Match the ID shown by the bot before confirming.
+
+## Razorpay website checkout
+
+Use an isolated test deployment and a separate Supabase project for production. Apply migrations through [202612240001_telegram.sql](supabase/migrations/202612240001_telegram.sql). The first gateway order pins the database to its mode. Test entitlements and jobs must stay isolated from production delivery.
+
+### Merchant setup and Test Mode
+
+1. Create a merchant account at the [Razorpay Dashboard](https://dashboard.razorpay.com/). Verify the account, enter the legal business and settlement bank details, supply the requested identity, address and business documents and finish the KYC steps shown for the business. Submit the website, content model, prices, contact details, delivery, cancellation, refund, privacy and terms pages for review. Confirm the business has distribution rights to the stories.
+2. Select **Test Mode**. In Account & Settings, open [API Keys](https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/) and generate a test key pair. Store the secret immediately in a server secret manager. Configure automatic capture for the account. An authorization alone does not unlock access.
+3. In addition to the Supabase variables above, provide the following in the server environment. Replace the example origin with the exact deployment origin, with no trailing slash. Generate a separate webhook secret, for example with `openssl rand -hex 32`. Restart the server after changes.
+
+```dotenv
+SITE_URL=https://test.example.com
+RAZORPAY_MODE=test
+RAZORPAY_KEY_ID=rzp_test_REPLACE
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+RAZORPAY_LIVE_APPROVED=false
+```
+
+4. In the matching Dashboard mode, open Webhooks and register `https://test.example.com/api/webhooks/razorpay` with the same webhook secret. Subscribe to `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed` and `refund.failed`. Use a publicly reachable HTTPS staging origin. Preserve the exact body and signature and event ID headers at the proxy. Limit request size to 256 KiB and rate-limit traffic at the edge. Monitor delivery errors. [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/) explains signing and retries.
+5. Sign in with a test account. Choose a paid plan, review the coupon and terms, then select **Pay with Razorpay**. Follow [Standard Checkout testing instructions](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/) with official test instruments. Try success, failure, dismissal and retry. The hosted form controls available UPI apps, cards, wallets and net banking. Never enter real banking data in tests or log payment payloads. Only the public key ID, order ID and checkout display fields go to the widget.
+6. Confirm a captured payment in both dashboards, check one receipt in Purchase history, one grant job per item and the expected Telegram delivery state. Close the browser before callback on a second order and verify webhook recovery. Replay a delivery and confirm counts remain stable. In **Admin → Payments**, reconcile and issue partial then remaining refunds only on test purchases. Verify the refund states and the resulting access. Test a failed refund and monitor pending refunds before retrying.
+
+### Operations and troubleshooting
+
+- Missing keys, mismatched prefixes, identical API and webhook secrets or incomplete Supabase configuration disable checkout with Razorpay. Free checkout remains separate. Never use client-prefixed environment variables for payment secrets.
+- A pending order can be cancelled before starting payment and expires after 30 minutes. Once payment starts, the reservation remains locked while a gateway order can still be paid. Closing the widget leaves the order in Purchase history. Reopen that order to check or retry. A timeout during creation triggers lookup by the original receipt. If no matching order can be found, escalate for manual provider investigation. Do not release reservations or create a second charge on an ambiguous result.
+- **Payment under verification** means the server has not confirmed capture. Check automatic capture, mode, account, currency and amount. Use **Admin → Payments → Details → Reconcile with Razorpay**. Reconciliation reads the provider API. It cannot force payment. Review long-running processing orders and unresolved requests regularly. Customer polling stops after five checks. There is no scheduled background reconciler.
+- A webhook 401 indicates a signature failure. Check the correct mode, secret and unmodified bytes. A 503 requests redelivery after configuration or processing failure. Inspect the event ID, delivery log and private gateway_events entries with no processed_at. Reconcile the order and replay the event after fixing the cause. Verified events store a digest and references without raw customer payment data. Plan secret rotations around outstanding deliveries.
+- Owners, administrators and finance staff can reconcile and refund. Refunds require a reason, explicit confirmation and an amount in minor units. After an interruption, reconcile first and reopen the record. Retry only the original unresolved request, which reuses the same body, receipt and [refund idempotency key](https://razorpay.com/docs/api/refunds/create-normal/). Verify regional support for this feature before activation. Pending requests block overlapping refunds. Processed partial refunds retain access. Full refunds revoke only the order's grants and queue a membership recheck. Keep reasons free of banking data. The printable receipt records capture and refunds and is not a tax invoice.
+- Order creation and capture use the frozen purchase conditions, integer totals and reserved discount. The service validates the signature against the stored gateway order ID for browser callbacks and retrieves authoritative payment data for every settlement. The database serializes capture, coupon retention, entitlement activation and job creation. The [provider adapter](src/payments/razorpay.ts) uses the official Node SDK and a server-side HTTPS request for the per-refund idempotency header.
+
+### Live activation checklist
+
+Keep live mode disabled until merchant approval, KYC, test sign-off, delivery readiness and business review of the [Razorpay terms](https://razorpay.com/terms/) and applicable digital content policies. Get explicit approval for the business model. Confirm real bot delivery with test channels before launching. Digital goods offered inside bots or Mini Apps require [Telegram Stars](https://core.telegram.org/bots/payments-stars) with XTR. Keep the website payment flow independent and do not direct in-app buyers to Razorpay.
+
+After approval, provision a clean production database, an HTTPS production SITE_URL, separate live credentials and a separately registered live webhook. Use a production build with `RAZORPAY_MODE=live`, a matching `rzp_live_` key and `RAZORPAY_LIVE_APPROVED=true`. Verify capture settings and monitor reconciliation and fulfillment. Never copy test purchases into production.
 
 ## Development checks
 
@@ -126,6 +166,6 @@ Guest bookmark controls save story IDs under `storywallah:saved:v1` in browser s
 ## Integration boundaries for later phases
 
 - Use the server-side role guards for all staff screens. Keep payment secrets, bot configuration and private channels off the client.
-- Supply a verified payment provider adapter, authenticated webhook handling, reconciliation and refund processing before enabling live charges. Pricing and access are recomputed from database records.
-- Add Telegram bot verification, membership checks, queue workers and retry handling before granting or revoking access. Recheck overlapping grants at removal time.
+- Verify Test Mode payments and refunds, delivery readiness, and approved payment policies before enabling live charges.
+- Monitor Telegram worker retries and verify that overlapping purchases retain access.
 - Configure verified support contacts, notification delivery, approved policies and real content before launch.

@@ -100,6 +100,9 @@ do $$ begin
 end $$;
 reset role;
 update public.user_roles set role='administrator' where user_id=auth.uid();
+insert into sw_private.telegram_channels(chat_id,story_id,first_episode,last_episode,enabled,permissions_verified_at)
+ values(-1008888,'emperor',1,1600,true,now());
+insert into sw_private.plan_channel_mappings select 'emperor-month',id from sw_private.telegram_channels where chat_id=-1008888;
 set local role authenticated;
 do $$ declare before_version text:=public.catalog_version(); begin
  update public.access_plans set selling_minor=12000 where id='emperor-month';

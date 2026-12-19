@@ -21,8 +21,8 @@ export default async function Support() {
         <h2>Orders and access</h2>
         <p>
           Check <Link href="/account/orders">Purchase history</Link> for payment
-          and fulfillment status. Payments and Telegram delivery are currently
-          unavailable.
+          and fulfillment status. Manage private invitations in{" "}
+          <Link href="/account/telegram">Telegram</Link>.
         </p>
         <p>Direct support contact details haven’t been published yet.</p>
       </section>

@@ -57,6 +57,8 @@ export const filters: Record<string, string[]> = {
     "partially_refunded",
   ],
   payments: [
+    "creating",
+    "created",
     "authorized",
     "captured",
     "failed",

@@ -106,9 +106,9 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
           </div>
         </dl>
         <div className="flex flex-wrap gap-3">
-          <button className="btn outline-btn" disabled>
-            Open Telegram
-          </button>
+          <Link className="btn outline-btn" href="/account/telegram#channels">
+            Telegram access →
+          </Link>
           {story &&
             !row.lifetime &&
             ["active", "expired"].includes(state) &&
@@ -119,10 +119,7 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
               />
             )}
         </div>
-        <p>
-          Telegram delivery is pending. Review renewal prices and durations in
-          the cart.
-        </p>
+        <p>Review renewal prices and durations in the cart.</p>
       </article>
     );
   });
@@ -199,7 +196,7 @@ export function ConnectionStatus({
             ? (connection.display_name || "Telegram account") +
               " · Verified " +
               date(connection.verified_at)
-            : "Account linking will be available in Phase 09."}
+            : "Connect your account for personal channel invitations."}
         </p>
       </div>
     </div>
@@ -244,9 +241,11 @@ export function OrderList({ items }: { items: Order[] }) {
         </div>
       </dl>
       <div className="flex flex-wrap gap-4 items-center">
-        <button className="btn outline-btn" disabled>
-          Receipt unavailable
-        </button>
+        {o.modern && o.paid_minor > 0 && (
+          <Link className="btn outline-btn" href={"/orders/" + o.id}>
+            View receipt
+          </Link>
+        )}
         <Link href="/account/support">Get support</Link>
       </div>
     </article>

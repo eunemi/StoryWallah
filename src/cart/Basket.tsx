@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { money } from "@/domain/catalog";
 import { lengthLabel, type Command, type Line, type Result } from "./model";
+import { openPayment } from "@/payments/Checkout";
 import { updateCart } from "./actions";
 
 function date(raw: string) {
@@ -49,11 +50,13 @@ export function Basket({
   initial,
   email,
   payment,
+  enabled,
   checkout = false,
 }: {
   initial: Result;
   email?: string;
   payment?: string;
+  enabled?: boolean;
   checkout?: boolean;
 }) {
   const [state, set] = useState(initial),
@@ -74,6 +77,19 @@ export function Basket({
           return;
         }
         if (next.order) {
+          if (enabled && q?.total) {
+            try {
+              await openPayment(
+                next.order,
+                email || "",
+                q.groups
+                  .flatMap((g) => g.lines.map((l) => l.title + " · " + l.name))
+                  .join(", "),
+              );
+            } catch {
+              /* The saved order provides retry and verification. */
+            }
+          }
           router.replace("/orders/" + next.order);
           router.refresh();
           return;
@@ -144,9 +160,9 @@ export function Basket({
                     : "Telegram account not linked"}
                 </p>
                 <p>
-                  Activation is pending until Telegram delivery is available and
-                  ownership is verified. No private invitations are issued
-                  today.
+                  Join private channels from{" "}
+                  <Link href="/account/telegram">Telegram settings</Link> after
+                  confirming ownership.
                 </p>
               </section>
             )}
@@ -270,13 +286,15 @@ export function Basket({
                 <h2>Purchase conditions</h2>
                 <p>
                   Access covers the episodes and durations above. Renewals
-                  preserve remaining eligible time. No live charges or Telegram
-                  delivery are available in this phase.
+                  preserve remaining eligible time. Channel invitations require
+                  a linked account. Save your order number for support.
                 </p>
                 <p>
                   Refund policy · Pending orders can be cancelled before
-                  payment. Free orders have no amount to refund. For billing
-                  issues contact <Link href="/account/support">support</Link>.
+                  starting checkout with Razorpay. Partial refunds retain
+                  access. Full refunds revoke access for this purchase. Free
+                  orders have no amount to refund. For billing issues contact{" "}
+                  <Link href="/account/support">support</Link>.
                 </p>
               </section>
             )}
@@ -365,9 +383,6 @@ export function Basket({
                 {q.total > 0 && (
                   <>
                     <p>{payment}</p>
-                    <button className="btn outline-btn" disabled>
-                      Pay online · unavailable
-                    </button>
                   </>
                 )}
               </>
@@ -395,10 +410,14 @@ export function Basket({
                 }
               >
                 {busy
-                  ? "Updating…"
+                  ? checkout && enabled
+                    ? "Processing…"
+                    : "Updating…"
                   : checkout
                     ? q.total
-                      ? "Create pending order"
+                      ? enabled
+                        ? "Pay with Razorpay"
+                        : "Create pending order"
                       : "Confirm free order"
                     : email
                       ? "Proceed to checkout"

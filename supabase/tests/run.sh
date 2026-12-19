@@ -42,7 +42,7 @@ insert into public.customer_profiles(user_id,display_name,story_updates)
  select id,'Listener',true from auth.users limit 1;
 insert into public.saved_stories(user_id,story_id) select user_id,'emperor' from public.customer_profiles;
 SQL
-for migration in supabase/migrations/202612{19,20,21,22}*.sql; do sql -f "$migration"; done
+for migration in supabase/migrations/202612{19,20,21,22,23,24}*.sql; do sql -f "$migration"; done
 sql <<'SQL'
 do $$ begin
  if not exists(select from public.profiles join public.notification_preferences using(user_id) where story_updates)
@@ -54,16 +54,16 @@ SQL
 sql -f supabase/seeds/development.sql
 sql -f supabase/tests/customer_policies.sql
 sql -f supabase/tests/commerce.sql
+sql -f supabase/tests/telegram_fixture.sql
 sql -f supabase/tests/admin.sql
 sql -f supabase/tests/media.sql
 sql -f supabase/tests/checkout.sql
+sql -f supabase/tests/payments.sql
+sql -f supabase/tests/telegram.sql
 echo "Migration, policy, pricing, channel and entitlement tests passed."
 
 # The following simulated rows must commit across separate sessions, hence the isolated cluster.
 sql <<'SQL'
-insert into sw_private.telegram_channels(chat_id,story_id,first_episode,last_episode,enabled,permissions_verified_at)
- values(-90001,'emperor',1,1600,true,now());
-insert into sw_private.plan_channel_mappings select 'emperor-month',id from sw_private.telegram_channels;
 update public.access_plans set renewal_minor=9900 where id='emperor-month';
 SQL
 owner=$(sql -c "select user_id from profiles limit 1")
@@ -125,3 +125,13 @@ two="select cart_service('$other',null,'place','$right','test') ? 'order'"
 race "$one" "$two" f
 test "$(sql -c "select count(*) from orders where coupon_code='LAST7'")" = 1
 echo "Concurrent last-use coupon test passed."
+# Race order creation and verification for the same reserved cart.
+oid=$(sql -c "select id from orders where coupon_code='LAST7'")
+start="select gateway_service('start','test','$owner','{\"id\":\"$oid\"}')->'fresh'='true'::jsonb"
+race "$start" "$start" f
+sql -c "select gateway_service('bind','test',null,'{\"id\":\"$oid\",\"gateway\":\"order_Race\"}')" >/dev/null
+total=$(sql -c "select total_minor from orders where id='$oid'")
+observe="select gateway_service('observe','test',null,'{\"id\":\"$oid\",\"gateway\":\"order_Race\",\"state\":\"captured\",\"payment\":\"pay_Race\",\"amount\":$total,\"currency\":\"INR\",\"source\":\"webhook\",\"refunds\":[]}') ? 'id'"
+race "$observe" "$observe" t
+test "$(sql -c "select count(*) from sw_private.fulfillment_jobs j join entitlements e on e.id=j.entitlement_id join order_items i on i.id=e.item_id where i.order_id='$oid' and j.kind='grant'")" = 1
+echo "Concurrent gateway start and verified capture tests passed."

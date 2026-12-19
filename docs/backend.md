@@ -6,9 +6,9 @@ StoryWallah targets Supabase PostgreSQL 15 or newer. The application has three t
 | --- | --- | --- |
 | Visitor or public page, including a staff member browsing the store | Publishable key alone, with published data only | [Catalog](../src/backend/catalog.ts) and [Data API](../src/backend/database.ts) |
 | Signed-in account or staff action | Verified user session, scoped queries, explicit grants and row policies | [Account reads](../src/account/data.ts), [account actions](../src/account/actions.ts), [administration](../src/backend/administration.ts) |
-| Server-side checkout, storage service and future trusted payment or access worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
+| Server-side checkout, storage service and payment processing and Telegram worker | Server secret and specifically granted database operations | [Commerce](../src/backend/commerce.ts) and [transaction functions](../supabase/migrations/202612190002_operations.sql) |
 
-The [checkout server action](checkout.md) submits orders through the restricted cart service. There is no public webhook, invitation or activation endpoint. There is no live gateway adapter or job runner. Importing a worker module does not start a payment or send a message. The public guest bookmark route only accepts a bounded list of catalog IDs.
+The [checkout server action](checkout.md) submits orders through the restricted cart service. The [Razorpay webhook](../src/app/api/webhooks/razorpay/route.ts) requires signed raw requests. The [Telegram webhook and delivery worker](telegram.md) use separate secrets. Importing a worker module does not start a payment or send a message. The public guest bookmark route only accepts a bounded list of catalog IDs.
 
 ## Installation and upgrades
 
@@ -38,6 +38,8 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | [Administration](../supabase/migrations/202612200001_admin.sql) | [Staff workflows](admin.md), reporting, scheduled publication, media, gifts, restricted coupons and audit records |
 | [Media](../supabase/migrations/202612210001_media.sql) | [Private storage](storage.md), upload reservations, thumbnails, access checks, preview metadata and media replacement |
 | [Checkout](../supabase/migrations/202612220001_checkout.sql) | Guest and account carts, repricing, reservations, orders, free fulfillment and renewals |
+| [Payments](../supabase/migrations/202612230001_payments.sql) | Gateway order claims, event deduplication, refund reservations, reconciliation and receipts |
+| [Telegram](../supabase/migrations/202612240001_telegram.sql) | Account confirmation, channel verification, invitation authorization, membership and leased delivery jobs |
 
 ### Ownership and relations
 
@@ -47,7 +49,7 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | Content | `stories` links to `categories` through `story_categories`. Each story supports an ordered set of genres, cover and banner in `story_media`, multiple `story_previews` and one or more `access_plans`. IDs stay stable across slug changes. |
 | Merchandise | `bundles` contain one plan per included story in `bundle_items`. `sw_private.coupons` and `coupon_redemptions` hold time limits, usage limits and configurable per-customer limits. |
 | Purchases | `orders` hold totals, owner, idempotency key and separate payment and fulfillment states. `order_items` freeze plan conditions. `entitlements` reference items, users and prior grants. `order_history` and `library_access` also read the owner’s Phase 03 `customer_orders` and `story_access` from the private schema. Historical rows never establish new channel rights. |
-| Payments | Private `payments`, `payment_events` and `refunds` separate provider transactions, deduplication and refund history. Reconciliation reads use `payment_record`. Raw secrets and complete webhook bodies are not stored. |
+| Payments | Private `payments`, `payment_events` and `refunds` separate provider transactions, deduplication and refund history. The service-only `gateway_service` records verified observations. The owner-scoped `payment_summary` reads receipt data. Raw secrets and complete webhook bodies are not stored. |
 | Telegram | Private `telegram_link_tokens`, `telegram_channels`, `plan_channel_mappings`, `item_channels`, `telegram_invites` and `channel_memberships` separate verification, current configuration, frozen purchases and observed membership. |
 | Operations | Private `access_events`, `fulfillment_jobs` and `notification_jobs` track transitions, retries, leases and deduplication. `audit_logs` records catalog writes, mapping changes and server operations. `catalog_revision` invalidates public content. |
 | Store and support | `homepage_sections`, `site_settings` and `announcements` have explicit visibility controls. `support_tickets` allows customers to open and read their own tickets. Support and administrators may respond and change ticket status. |
@@ -60,14 +62,14 @@ Search uses literal case-insensitive terms, trigram indexes, language and catego
 
 All supported currencies use two minor digits. The storefront's rupee bounds select INR plans. Price sorting groups currencies with INR first. The order transaction uses integer minor amounts and floors percentage discounts in basis points. The plan's original amount and selling amount determine displayed savings. Scheduled availability is inclusive at the start and exclusive at the end.
 
-For example, this creates a 30-day INR 130 offer for a published story with 1,600 episodes. Use a new plan ID for materially different terms. The legacy prepare_order function requires verified coverage. Cart checkout snapshots intended mappings and permits pending delivery.
+For example, this creates a 30-day INR 130 offer for a published story with 1,600 episodes. Use a new plan ID for materially different terms. Verify and attach private channels before activating this draft. Paid checkout requires verified coverage.
 
 ```sql
 insert into public.access_plans
  (id,story_id,name,duration_count,duration_unit,first_episode,last_episode,
   selling_minor,currency,activation,active)
 select 'emperor-30-days',id,'30-day pass',30,'day',1,1600,
-       13000,'INR','immediate',true
+       13000,'INR','immediate',false
 from public.stories where slug='god-king-emperor' and episodes>=1600;
 ```
 
@@ -75,9 +77,9 @@ from public.stories where slug='god-king-emperor' and episodes>=1600;
 
 1. The internal preparation service derives user identity from the verified session. Checkout uses the stored cart revision for idempotency and checks the reviewed quote. The database locks the selected resources, checks visibility, schedules, currency and ownership, then calculates totals. A matching replay returns the original order.
 2. Each item preserves name, range, price before order discounts, duration, activation, window, promotional conditions and mapped channels. Order-level discounts and final amounts are frozen separately. A verified channel must belong to the same story and fit entirely inside the plan. The union of enabled channels must cover the exact episode range. A channel cannot conceal selected episodes from members. Provision different channels when content boundaries change. Actual channel contents and bot permissions still require operational verification before enabling a channel.
-3. Only a future trusted gateway adapter should call the capture transaction after verifying the original signed event and matching its provider order. The transaction locks the order and checks currency, amount and payable state. Unique gateway transaction IDs, event IDs, item grants and job keys protect against replay. One transaction records the payment, marks the order paid, grants entitlements and queues fulfillment. A grant never marks Telegram delivery complete.
+3. The [gateway service](../src/payments/service.ts) checks provider records before calling the capture transaction. The transaction locks the order and checks currency, amount and payable state. Unique gateway transaction IDs, event IDs, item grants and job keys protect against replay. One transaction records the payment, marks the order paid, grants entitlements and queues fulfillment. A grant never marks Telegram delivery complete.
 4. Access uses UTC timestamps and half-open intervals. Hours and days use UTC arithmetic, months use calendar addition, and lifetime has no end. Immediate access starts at capture. First-join access remains pending until a verified account and recent joined membership exist for a purchased channel. Activation after an optional deadline fails. A renewal serializes on customer and story and appends to the latest active or scheduled expiry. The cart blocks overlapping purchases.
-5. The worker must recheck `channel_access` immediately before removal. A single active grant for the same customer and channel retains access. Expired, suspended, revoked, pending and future intervals do not count. The library computes effective expiry even if a worker is late. Leases, delivery retries, refunds and periodic reconciliation still require workers in later phases.
+5. The worker must recheck `channel_access` immediately before removal. A single active grant for the same customer and channel retains access. Expired, suspended, revoked, pending and future intervals do not count. The library computes effective expiry even if a worker is late. Run the Telegram worker continuously. Payment reconciliation remains operator-initiated.
 
 ## Permissions and checks
 
