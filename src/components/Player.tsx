@@ -120,7 +120,11 @@ export function Player({
                 src={track.url}
                 preload="metadata"
                 autoPlay={autoPlay}
-                onPlay={() => setPlaying(true)}
+                onPlaying={(event) => {
+                  const length = event.currentTarget.duration;
+                  if (Number.isFinite(length)) setDuration(length);
+                  setPlaying(true);
+                }}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
                 onLoadedMetadata={(e) => {

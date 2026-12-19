@@ -1,0 +1,44 @@
+import "server-only";
+import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
+
+export const site = process.env.SITE_URL || "http://localhost:3000";
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+const isOrigin = (value: string) => {
+  try {
+    const origin = new URL(value);
+    return (
+      origin.origin === value &&
+      (origin.protocol === "https:" ||
+        (origin.protocol === "http:" &&
+          ["localhost", "127.0.0.1"].includes(origin.hostname)))
+    );
+  } catch {
+    return false;
+  }
+};
+export const configured = Boolean(
+  url &&
+  isOrigin(url) &&
+  isOrigin(site) &&
+  key?.startsWith("sb_publishable_") &&
+  (process.env.AUTH_SECRET?.length ?? 0) >= 32,
+);
+export const googleEnabled =
+  configured && process.env.AUTH_GOOGLE_ENABLED === "true";
+export const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: site.startsWith("https:"),
+  path: "/",
+};
+export function createClient(cookies: CookieMethodsServer) {
+  if (!configured || !url || !key) throw Error("Authentication unavailable");
+  return createServerClient(url, key, {
+    cookies,
+    cookieOptions,
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+    },
+  });
+}

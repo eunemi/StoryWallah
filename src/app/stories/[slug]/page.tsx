@@ -16,7 +16,10 @@ import { Save, Collection } from "@/components/Stories";
 import { Player } from "@/components/Player";
 import { PlanSelector } from "@/components/Plans";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  searchParams: Promise<{ plan?: string }>;
+  params: Promise<{ slug: string }>;
+};
 export const dynamicParams = false;
 export function generateStaticParams() {
   return published.map(({ story }) => ({ slug: story.slug }));
@@ -65,10 +68,14 @@ const faq = [
     "These are sample plans. Checkout, payments and private channel invitations are unavailable in this development preview.",
   ],
 ];
-export default async function Details({ params }: Props) {
+export default async function Details({ params, searchParams }: Props) {
   const story = getStory((await params).slug);
   if (!story) notFound();
   const { media } = story;
+  const selected = (await searchParams).plan;
+  const initialPlan = story.plans.find(
+    (p) => p.available && p.id === selected,
+  )?.id;
   return (
     <main id="main" className="details-page">
       <div className={"backdrop-art" + (media.banner ? "" : " soft")}>
@@ -124,7 +131,11 @@ export default async function Details({ params }: Props) {
             <Save story={story} />
           </div>
         </section>
-        <PlanSelector story={story} key={story.slug}>
+        <PlanSelector
+          story={story}
+          initialPlan={initialPlan}
+          key={story.slug + initialPlan}
+        >
           <section className="questions">
             <h2>Frequently asked questions</h2>
             {faq.map(([q, a]) => (

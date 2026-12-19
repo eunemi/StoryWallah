@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { useViewer } from "@/account/Viewer";
+import Link from "next/link";
 import { ArrowRight, Clock3, Headphones, LockKeyhole } from "lucide-react";
 import {
   discount,
@@ -19,12 +21,19 @@ const range = (p: AccessPlan) =>
 
 export function PlanSelector({
   story,
+  initialPlan,
   children,
 }: {
   story: Story;
+  initialPlan?: string;
   children: React.ReactNode;
 }) {
-  const [plan, setPlan] = useState(() => startingPlan(story));
+  const { signedIn } = useViewer();
+  const [plan, setPlan] = useState(
+    () =>
+      story.plans.find((p) => p.available && p.id === initialPlan) ??
+      startingPlan(story),
+  );
   const [review, setReview] = useState(false);
   const purchase = (
     <button className="btn primary" onClick={() => setReview(true)}>
@@ -127,6 +136,19 @@ export function PlanSelector({
             This is a development preview. Payments and private Telegram access
             are unavailable. No order has been placed.
           </p>
+          {!signedIn && (
+            <Link
+              href={
+                "/login?next=" +
+                encodeURIComponent(
+                  "/stories/" + story.slug + "?plan=" + plan.id,
+                )
+              }
+              className="btn primary mb-3 w-full"
+            >
+              Sign in with this plan
+            </Link>
+          )}
           <button className="btn outline-btn" onClick={() => setReview(false)}>
             Back to plans
           </button>

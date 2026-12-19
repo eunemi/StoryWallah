@@ -279,6 +279,7 @@ footer button,
 footer a {
   text-align: left;
 }
+footer a:not(.brand) svg,
 footer button svg {
   display: none;
 }

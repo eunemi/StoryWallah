@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 import { LibraryBig, Menu, Search, UserRound } from "lucide-react";
 import { Dialog } from "./Dialogs";
 import { Library } from "./LibraryDialog";
+import { useViewer } from "@/account/Viewer";
 const info = {
-  "Sign In":
-    "Sign-in isn’t available in this preview. You can still save stories to My Library in this browser.",
   "Customer Support": "Support contact details haven’t been published yet.",
   Telegram: "The official Telegram link hasn’t been published yet.",
   "Social Channels": "Official social links haven’t been published yet.",
@@ -28,6 +27,7 @@ function Brand() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { signedIn } = useViewer();
   const [panel, setPanel] = useState<Info | "menu" | "library" | null>(null);
   const close = () => setPanel(null);
   const inform = (title: Info) => setPanel(title);
@@ -53,16 +53,26 @@ export function Shell({ children }: { children: ReactNode }) {
       <Link href="/#offers" onClick={close}>
         Offers
       </Link>
-      <button onClick={() => setPanel("library")}>
-        <LibraryBig size={17} /> My Library
-      </button>
+      {signedIn ? (
+        <Link href="/account/library" onClick={close}>
+          <LibraryBig size={17} /> My Library
+        </Link>
+      ) : (
+        <button onClick={() => setPanel("library")}>
+          <LibraryBig size={17} /> My Library
+        </button>
+      )}
     </>
   );
   const signIn = (
-    <button className="btn primary sign-in" onClick={() => inform("Sign In")}>
+    <Link
+      href={signedIn ? "/account" : "/login"}
+      className="btn primary sign-in"
+      onClick={close}
+    >
       <UserRound size={17} />
-      Sign In
-    </button>
+      {signedIn ? "Account" : "Sign In"}
+    </Link>
   );
   return (
     <div id="home">
@@ -110,10 +120,19 @@ export function Shell({ children }: { children: ReactNode }) {
           <div>
             <h2>Connect</h2>
             <Link href="/#how">How it works</Link>
-            <button onClick={() => inform("Customer Support")}>
-              Customer Support
-            </button>
-            <button onClick={() => inform("Telegram")}>Telegram</button>
+            {signedIn ? (
+              <>
+                <Link href="/account/support">Customer Support</Link>
+                <Link href="/account/telegram">Telegram</Link>
+              </>
+            ) : (
+              <>
+                <button onClick={() => inform("Customer Support")}>
+                  Customer Support
+                </button>
+                <button onClick={() => inform("Telegram")}>Telegram</button>
+              </>
+            )}
             <button onClick={() => inform("Social Channels")}>
               Social Channels
             </button>

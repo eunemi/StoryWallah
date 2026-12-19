@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Story } from "@/domain/catalog";
+import Link from "next/link";
 import { Cards } from "./Stories";
 import { useLibrary } from "./library";
 import { Dialog } from "./Dialogs";
@@ -35,8 +36,15 @@ export function Library({ close }: { close: () => void }) {
     <Dialog title="My Library" close={close} wide>
       <p className="note">
         Bookmarks are saved{" "}
-        {persistent ? "in this browser" : "only until you refresh"}. Sign-in and
-        purchased access are unavailable.
+        {persistent ? "in this browser" : "only until you refresh"}.{" "}
+        <Link
+          href="/login?next=%2Faccount%2Flibrary"
+          className="text-gold"
+          onClick={close}
+        >
+          Sign in for your account library
+        </Link>
+        .
       </p>
       {failed ? (
         <p role="alert">

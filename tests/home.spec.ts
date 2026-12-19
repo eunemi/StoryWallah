@@ -22,11 +22,11 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
       "Queen of Frost",
       "Beyond Saturn",
     ]) {
-      await expect(page.locator("h1")).toHaveText(title);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await expect
         .poll(() =>
           page
-            .locator(".art img")
+            .locator(".art img:visible")
             .evaluate((el: HTMLImageElement) => el.naturalWidth),
         )
         .toBeGreaterThan(0);
@@ -115,7 +115,7 @@ test("Search, bookmarks, library persistence and navigation", async ({
   await page.getByLabel("View all Trending Stories").click();
   await expect(page.locator(".story-grid article")).toHaveCount(7);
   await page.locator("header").getByText("Sign In").click();
-  await expect(dialog.getByText(/Sign-in isn’t available/)).toBeVisible();
+  await expect(page).toHaveURL(/login$/);
   await page.keyboard.press("Escape");
   await page.locator("header").getByText("Offers").click();
   await expect(page.locator("#offers")).toBeInViewport();

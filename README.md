@@ -1,6 +1,6 @@
 # StoryWallah
 
-Phase 02 is a responsive audio storytelling storefront built with Next.js App Router, React, strict TypeScript, Tailwind CSS, Framer Motion and Lucide. The homepage and published story pages are prerendered with development data. The catalog is rendered on the server for each query. No account, credentials or external services are required.
+Phase 03 adds Supabase Auth and customer accounts to the Next.js App Router storefront. The server resolves the signed-in viewer on each request. The sample catalog, previews and guest bookmarks work without credentials. When Supabase is unconfigured, forms explain why sign-in is disabled and protected routes redirect to login.
 
 ## What’s available
 
@@ -9,6 +9,10 @@ Phase 02 is a responsive audio storytelling storefront built with Next.js App Ro
 - [God King Emperor](http://localhost:3000/stories/god-king-emperor) demonstrates a 1,600-episode title, a ₹130 monthly offer, two English previews, time-based access plans and related stories. Each of the 13 published stories has its own URL, metadata, FAQs and plan selection. Unknown slugs return HTTP 404.
 - The desktop summary and mobile purchase bar update as plans change. Buy access opens a development notice showing the selection. No order or entitlement is created.
 - Preview controls include play, pause, seek, replay, volume, mute, speed, track selection and transcripts. Only configured local sample files are served. Unconfigured tracks show an unavailable state and failed loads can be retried.
+- [Sign in](http://localhost:3000/login), [registration](http://localhost:3000/register), email verification, password recovery and optional Google sign-in share the storefront design. Signing in from a plan returns you to that story with the available plan selected.
+- [Account](http://localhost:3000/account) shows active and expired access counts, orders, Telegram status and saved stories. Open the account menu on phones or use the desktop sidebar.
+- [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Receipt downloads, checkout and Telegram changes are unavailable.
+- [Saved stories](http://localhost:3000/account/saved) sync across signed-in sessions. [Settings](http://localhost:3000/account/settings) includes a display name, a choice of avatars, read-only verified email, a password reset link, language and notification preferences. Preferences are stored. Notification delivery is pending. [Support](http://localhost:3000/account/support) offers self-service help.
 
 See the [desktop catalog](docs/screenshots/phase02-catalog-desktop.jpg), [desktop story](docs/screenshots/phase02-emperor-desktop.jpg) and [mobile story](docs/screenshots/phase02-emperor-mobile.jpg).
 
@@ -31,7 +35,7 @@ The fixture repository scans the in-memory index per query. A production adapter
 
 ## Local setup
 
-Use Node.js 20.19.5 or newer and npm. The project includes an npm lockfile for reproducible installs.
+Use Node.js 22 (see `.nvmrc`) and npm. The project includes an npm lockfile for reproducible installs.
 
 ```sh
 npm ci
@@ -47,6 +51,23 @@ npm run build
 npm start
 ```
 
+## Enable customer accounts
+
+1. Copy [`.env.example`](.env.example) to `.env.local`. Keep the local copy out of Git. Set the same variables on the deployment server. Use bare origins without a trailing slash.
+2. Set `SITE_URL` to the exact origin you open in the browser, such as `http://localhost:3000`. Use HTTPS for deployment. Set `SUPABASE_URL` to your Supabase project URL and `SUPABASE_PUBLISHABLE_KEY` to its `sb_publishable_…` key. The app does not use a service-role key. Generate `AUTH_SECRET` with `openssl rand -hex 32` and keep it private and consistent across instances.
+3. Apply [the customer migration](supabase/migrations/202612180001_customer_accounts.sql) once in the target project's SQL editor or migration pipeline. It expects Supabase Auth, the standard database roles and access to the public schema through the Data API. It creates no sample transactions.
+4. Enable email/password signups and email confirmation in Supabase Auth. Configure the provider's password policy to match the app where possible. StoryWallah requires 10–128 characters with a letter and a digit. Set Auth's Site URL to `SITE_URL`. Allow the callback on that exact origin with its query string, for example `http://localhost:3000/auth/callback**` in development. Include only trusted origins. Keep the default confirmation and recovery links using `{{ .ConfirmationURL }}`. Set up SMTP for real delivery. See [Supabase password authentication](https://supabase.com/docs/guides/auth/passwords) and [redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls).
+5. Leave `AUTH_GOOGLE_ENABLED=false` unless you configure Google in Supabase. Register the callback shown by Supabase (typically `https://<project>.supabase.co/auth/v1/callback`) as Google's authorized redirect URI. Store the Google client ID and secret in Supabase, enable the provider and then set the flag to `true`.
+6. Restart the app after configuration changes and rebuild production deployments. Register a test account and open the verification link in the same browser that started the request. Do the same for password resets. The PKCE flow needs the original browser's verifier. Request a fresh link if the first has expired.
+
+### Session and data boundaries
+
+The [server auth client](src/auth/server.ts) uses HTTP-only, SameSite Lax cookies with Secure on HTTPS. [Proxy](src/proxy.ts) refreshes sessions and redirects guests. Server pages, actions and data access check the verified Supabase user again. The [callback](src/app/auth/callback/route.ts) exchanges the code, validates the internal destination and issues a signed ten-minute recovery cookie only for a recovery flow. Keep personalized responses out of shared caches. See [Supabase server-side authentication](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs).
+
+[Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) restricts customer reads to the owner. Customers can edit their profile and add or remove their bookmarks. Orders, story access, roles and verified connections are read-only to them. Missing role assignments default to `customer`. Provision `administrator` and `support` only via trusted database operations in `account_roles`. Registration metadata never grants privileges. There are no staff screens in this phase.
+
+The [Telegram page](http://localhost:3000/account/telegram) is a preview. For Phase 09, issue a random 32-byte token on the authenticated server, invalidate earlier outstanding challenges and store only its SHA-256 digest in `sw_private.telegram_challenges`. Challenges expire within ten minutes. Verify the bot event and Telegram numeric sender ID, require account-owner confirmation, then consume the unexpired unused challenge and create the connection atomically. The schema enforces one connection per customer and Telegram ID. Require fresh authentication for disconnect or reconnect. Never accept a username as proof. No pairing endpoints, bot or channel invitations are enabled.
+
 ## Development checks
 
 | Command | Purpose |
@@ -61,11 +82,18 @@ Build before testing. Install Chromium once with `npx playwright install chromiu
 
 The suite covers viewport widths 320, 375, 390, 768, 1024, 1440 and 1920 px. It checks hero changes, overflow, navigation, all story routes, unknown slugs, filters, URL restoration, pagination, sorting, live price updates, offer details, local bookmarks, keyboard focus, audio metadata, playback, failed audio recovery and axe scans. Automated checks still need to be supplemented with real-device and assistive technology testing before release.
 
+The account tests cover protected routes, invalid cookies, redirect validation, plan retention, password controls and access expiry. The full email workflow is opt-in. Use an isolated local Supabase stack with a loopback `SUPABASE_URL` starting with `http://127.0.0.1:`, `SITE_URL=http://127.0.0.1:3210`, the callback allowed for that origin and a local SMTP sink writing the latest HTML message to a file. Export the app variables and `SW_TEST_INBOX` with that file path before running `npm test`. The test creates a disposable account, follows the verification and recovery links, checks bookmarks and settings, signs out and checks both old and new passwords. Never point the inbox test at real mail.
+
+Run [the SQL policy tests](supabase/tests/customer_policies.sql) in an isolated migrated database with two confirmed test users as a database owner. The transaction tests owner isolation, anonymous access, role escalation and sensitive table permissions, then rolls back.
+
 ## Project map
 
 | Location | Responsibility |
 | --- | --- |
 | `src/app/` | Routes, shared layout, metadata, loading skeletons, error boundary and 404 |
+| `src/auth/`, `src/proxy.ts` | Supabase server sessions, form actions, route protection and redirect validation |
+| `src/account/`, `src/app/account/` | Authenticated data access, account pages, saved stories and profile actions |
+| `supabase/`, `tests/account.spec.ts` | Migration, policy checks and account browser tests |
 | `src/styles/` | Tailwind theme tokens, shared controls, hero, collections, dialogs and responsive layouts |
 | `src/domain/catalog.ts` | Public catalog types, genres, INR formatting, plan pricing, discount calculation and query serialization |
 | `src/data/catalog.ts` | Server entry point and local sample stories, collections, plans and offers |
@@ -90,14 +118,14 @@ All 13 stories, languages, counts, offers, plan durations and prices are fixture
 
 The artwork comes from the built-in image generation tool. See [the prompts](docs/artwork.md). Portrait covers are about 4:5. Wide featured illustrations position the main subject near 70% of the width so that the phone crop preserves the face. The original English excerpts use synthetic narration rendered locally with Piper and the [LJ Speech medium voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). The MP3 files and transcripts are included, so no speech engine is needed at runtime. DM Sans and Cinzel are served locally through Fontsource.
 
-My Library saves story IDs under `storywallah:saved:v1` in browser storage. Clearing site data removes bookmarks. When storage is unavailable, bookmarks last for the current page session. No customer data is requested. Sign-in, support, social channels and policies open explanatory dialogs until actual services and approved information are supplied.
+Guest bookmark controls save story IDs under `storywallah:saved:v1` in browser storage. Clearing site data removes bookmarks. When storage is unavailable, bookmarks last for the current page session. Guest bookmarks remain separate from account saves. Neither kind of bookmark grants access.
 
 ## Integration boundaries for later phases
 
-- Replace `getCatalog()` with a server-side Supabase repository. Keep published stories, artwork and preview references, ordered collections, plans, offer items and durations editable through an authenticated admin dashboard. Revalidate the prerendered catalog after publishing. Keep unpublished content and channel mappings out of the public response.
+- Replace `getCatalog()` with a server-side Supabase repository. Keep published stories, artwork and preview references, ordered collections, plans, offer items and durations editable through an authenticated admin dashboard. Keep unpublished content and channel mappings out of the public response.
 - Use separate storage and upload validation for covers, banners and previews. Premium episodes stay on Telegram. Restrict admin operations through server authorization and database access policies.
 - Create Razorpay orders server-side using authoritative plan and offer records. Store a price and duration snapshot per order. Verify payment notifications and record each payment once before granting access.
 - Keep verified entitlements separate from local bookmarks. Map each entitlement to the customer, story and private channel with start and expiration timestamps. Queue Telegram invites and revocations with retries. Check for renewed or overlapping access before removal.
-- Keep payment secrets, database service credentials and Telegram tokens server-only. Add real authentication, deployment configuration, approved policy pages and verified support and social destinations before launch.
+- Keep payment secrets, database service credentials and Telegram tokens server-only. Verify hosted authentication and add approved policies and support and social destinations before launch.
 
-No checkout, payment confirmation, premium audio delivery, authentication, admin service, database or Telegram automation runs in Phase 02.
+Phase 03 does not process payments, generate receipts or deliver premium episodes.

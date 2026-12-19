@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/cinzel";
 import "./globals.css";
+import { ViewerProvider } from "@/account/Viewer";
+import { wishlist } from "@/account/data";
 import { Shell } from "@/components/Shell";
 
 export const metadata: Metadata = {
@@ -11,11 +13,17 @@ export const metadata: Metadata = {
     "Explore fantasy epics, haunted mansions and timeless romances. Discover audio series and listen to free story previews on StoryWallah.",
   openGraph: { type: "website", siteName: "StoryWallah" },
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
-        <Shell>{children}</Shell>
+        <ViewerProvider account={await wishlist()}>
+          <Shell>{children}</Shell>
+        </ViewerProvider>
       </body>
     </html>
   );

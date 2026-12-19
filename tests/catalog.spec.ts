@@ -49,7 +49,7 @@ test("Catalog filtering, URL restoration, and sorting", async ({ page }) => {
   await expect(first).toHaveText("God King Emperor");
   await sort.selectOption("recent");
   await expect(first).toHaveText("Bombay After Dark");
-  await page.getByLabel("Next page").click();
+  await page.getByRole("link", { name: "Next page" }).click();
   await expect(grid).toHaveCount(5);
   await expect(page).toHaveURL(/sort=recent.*page=2/);
   await page.getByLabel("Previous page").click();
@@ -72,7 +72,7 @@ test("All published story routes, recommendations, metadata and unknown slug", a
       })),
     );
   const stories = await gather();
-  await page.getByLabel("Next page").click();
+  await page.getByRole("link", { name: "Next page" }).click();
   await expect(cards).toHaveCount(5);
   stories.push(...(await gather()));
   expect(new Set(stories.map((s) => s.href)).size).toBe(13);

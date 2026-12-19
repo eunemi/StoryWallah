@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Headphones,
 } from "lucide-react";
-import { useLibrary } from "./library";
+import { useViewer } from "@/account/Viewer";
 import {
   episodes,
   startingPlan,
@@ -22,12 +22,13 @@ import {
 } from "@/domain/catalog";
 
 export function Save({ story }: { story: Story }) {
-  const { saved, toggle } = useLibrary();
+  const { saved, toggle, busy } = useViewer();
   const active = saved.includes(story.id);
   return (
     <button
       className="round save"
       aria-label={`Save ${story.title} to library`}
+      disabled={busy}
       aria-pressed={active}
       onClick={() => toggle(story.id)}
     >
