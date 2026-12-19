@@ -1,22 +1,19 @@
-import { requestTime } from "@/account/data";
+import { pageNumber } from "@/account/data";
 import Link from "next/link";
 import { requireAccount } from "@/auth/server";
 import { subscriptions } from "@/account/data";
-import { LibraryRows } from "@/account/Sections";
-import { status } from "@/account/model";
+import { LibraryRows, Pager } from "@/account/Sections";
+
 export default async function Library({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; page?: string }>;
 }) {
   await requireAccount("/account/library");
-  const { view } = await searchParams;
+  const { view, page: raw } = await searchParams;
   const current = view === "active" || view === "expired" ? view : "all";
-  const rows = await subscriptions();
-  const now = requestTime();
-  const selected = rows.filter(
-    (r) => current === "all" || status(r, now) === current,
-  );
+  const page = pageNumber(raw);
+  const { rows: selected, pages } = await subscriptions(page, current);
   return (
     <>
       <h1>My Library</h1>
@@ -36,6 +33,11 @@ export default async function Library({
       ) : (
         <LibraryRows rows={selected} />
       )}
+      <Pager
+        page={page}
+        pages={pages}
+        href={"/account/library?view=" + current}
+      />
     </>
   );
 }

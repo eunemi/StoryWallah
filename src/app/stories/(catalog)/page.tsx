@@ -1,4 +1,5 @@
-import { search, type Params } from "@/data/search";
+import { search, type Params } from "@/backend/catalog";
+import { Bookmarks } from "@/account/Bookmarks";
 import { Explore } from "@/components/Explore";
 const title = "Explore Audio Stories | StoryWallah";
 const description =
@@ -20,5 +21,10 @@ export default async function Stories({
 }: {
   searchParams: Promise<Params>;
 }) {
-  return <Explore result={search(await searchParams)} />;
+  const result = await search(await searchParams);
+  return (
+    <Bookmarks items={result.items}>
+      <Explore result={result} />
+    </Bookmarks>
+  );
 }

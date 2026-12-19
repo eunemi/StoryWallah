@@ -1,6 +1,13 @@
-import { published } from "@/data/catalog";
-const lookup = new Map(published.map(({ story }) => [story.id, story]));
-export function GET(request: Request) {
-  const ids = new URL(request.url).searchParams.getAll("id").slice(0, 24);
-  return Response.json(ids.flatMap((id) => lookup.get(id) ?? []));
+import { storiesById } from "@/backend/catalog";
+import { catalogId } from "@/backend/database";
+export async function GET(request: Request) {
+  const ids = new URL(request.url).searchParams
+    .getAll("id")
+    .slice(0, 24)
+    .filter((x) => catalogId.safeParse(x).success);
+  try {
+    return Response.json(await storiesById(ids));
+  } catch {
+    return Response.json({ error: "Catalog unavailable" }, { status: 503 });
+  }
 }

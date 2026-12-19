@@ -1,18 +1,23 @@
+import { design } from "@/admin/design";
 import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/cinzel";
 import "./globals.css";
 import { ViewerProvider } from "@/account/Viewer";
-import { wishlist } from "@/account/data";
+import { session } from "@/auth/server";
 import { Shell } from "@/components/Shell";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: "StoryWallah — Discover Audio Stories",
-  description:
-    "Explore fantasy epics, haunted mansions and timeless romances. Discover audio series and listen to free story previews on StoryWallah.",
-  openGraph: { type: "website", siteName: "StoryWallah" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await design();
+  return {
+    icons: config.favicon ? { icon: config.favicon } : undefined,
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    title: "StoryWallah — Discover Audio Stories",
+    description:
+      "Explore fantasy epics, haunted mansions and timeless romances. Discover audio series and listen to free story previews on StoryWallah.",
+    openGraph: { type: "website", siteName: "StoryWallah" },
+  };
+}
 export default async function Layout({
   children,
 }: {
@@ -21,8 +26,8 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
-        <ViewerProvider account={await wishlist()}>
-          <Shell>{children}</Shell>
+        <ViewerProvider account={(await session()) ? { ids: [] } : null}>
+          <Shell site={await design()}>{children}</Shell>
         </ViewerProvider>
       </body>
     </html>

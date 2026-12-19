@@ -9,9 +9,11 @@ import {
   Bookmark,
 } from "lucide-react";
 import { Cards } from "@/components/Stories";
-import { storyMap, wishlist } from "./data";
+import { ViewerProvider } from "./Viewer";
+import { storiesById } from "@/backend/catalog";
+import { wishlist } from "./data";
 import { status, type Access, type Connection, type Order } from "./model";
-import { rupees, storyPath } from "@/domain/catalog";
+import { money, storyPath } from "@/domain/catalog";
 
 const date = (raw: string) =>
   new Date(raw).toLocaleDateString("en-IN", {
@@ -22,6 +24,8 @@ const date = (raw: string) =>
   });
 const labels = {
   active: "Active",
+  scheduled: "Scheduled",
+  suspended: "Suspended",
   awaiting_activation: "Awaiting activation",
   expired: "Expired",
   revoked: "Revoked",
@@ -34,7 +38,7 @@ function remaining(row: Access, now: number) {
   if (minutes <= 1440) return Math.ceil(minutes / 60) + " hr";
   return Math.ceil(minutes / 1440) + " days";
 }
-export function LibraryRows({ rows }: { rows: Access[] }) {
+export async function LibraryRows({ rows }: { rows: Access[] }) {
   const now = requestTime();
   if (!rows.length)
     return (
@@ -50,6 +54,12 @@ export function LibraryRows({ rows }: { rows: Access[] }) {
         </Link>
       </div>
     );
+  const storyMap = new Map(
+    (await storiesById([...new Set(rows.map((r) => r.story_id))])).map((s) => [
+      s.id,
+      s,
+    ]),
+  );
   return rows.map((row) => {
     const story = storyMap.get(row.story_id);
     const state = status(row, now);
@@ -77,11 +87,21 @@ export function LibraryRows({ rows }: { rows: Access[] }) {
           </div>
           <div>
             <dt>Expires</dt>
-            <dd>{row.expires_at ? date(row.expires_at) : "Pending"}</dd>
+            <dd>
+              {row.lifetime
+                ? "Lifetime"
+                : row.expires_at
+                  ? date(row.expires_at)
+                  : "Pending"}
+            </dd>
           </div>
           <div>
-            <dt>Time left</dt>
-            <dd>{remaining(row, now)}</dd>
+            <dt>{state === "scheduled" ? "Starts" : "Time left"}</dt>
+            <dd>
+              {state === "scheduled" && row.starts_at
+                ? date(row.starts_at)
+                : remaining(row, now)}
+            </dd>
           </div>
         </dl>
         <div className="flex flex-wrap gap-3">
@@ -101,17 +121,46 @@ export function LibraryRows({ rows }: { rows: Access[] }) {
             </button>
           )}
         </div>
-        <p>Channel access is unavailable. Renewal opens sample plans only.</p>
+        <p>Channel access is unavailable. Renewal opens plan details only.</p>
       </article>
     );
   });
 }
-export async function Saved({ limit }: { limit?: number }) {
-  const saved = await wishlist();
-  if (!saved || saved.failed) throw Error("Saved stories unavailable");
-  const items = saved.ids
-    .flatMap((id) => storyMap.get(id) ?? [])
-    .slice(0, limit);
+export function Pager({
+  page,
+  pages,
+  href,
+}: {
+  page: number;
+  pages: number;
+  href: string;
+}) {
+  const link = (n: number) =>
+    href + (href.includes("?") ? "&" : "?") + "page=" + n;
+  if (pages < 2 && page === 1) return null;
+  return (
+    <nav className="pagination" aria-label="Account pages">
+      {page > 1 && (
+        <Link href={link(Math.max(1, Math.min(pages, page - 1)))}>
+          Previous
+        </Link>
+      )}
+      <span>Page {page}</span>
+      {page < pages && <Link href={link(page + 1)}>Next</Link>}
+    </nav>
+  );
+}
+export async function Saved({
+  limit,
+  page = 1,
+}: {
+  limit?: number;
+  page?: number;
+}) {
+  const saved = await wishlist(page, limit);
+  const items = await storiesById(saved.ids);
+  if (page > 1 && !items.length)
+    return <Pager page={page} pages={saved.pages} href="/account/saved" />;
   if (!items.length)
     return (
       <div className="account-empty">
@@ -122,9 +171,14 @@ export async function Saved({ limit }: { limit?: number }) {
       </div>
     );
   return (
-    <div className="story-grid">
-      <Cards items={items} />
-    </div>
+    <ViewerProvider account={saved}>
+      <div className="story-grid">
+        <Cards items={items} />
+      </div>
+      {!limit && (
+        <Pager page={page} pages={saved.pages} href="/account/saved" />
+      )}
+    </ViewerProvider>
   );
 }
 export function ConnectionStatus({
@@ -172,11 +226,11 @@ export function OrderList({ items }: { items: Order[] }) {
       <dl className="facts">
         <div>
           <dt>Amount paid</dt>
-          <dd>{rupees(o.paid_paise)}</dd>
+          <dd>{money(o.paid_minor, o.currency)}</dd>
         </div>
         <div>
           <dt>Payment</dt>
-          <dd>{o.payment_status}</dd>
+          <dd>{o.payment_status.replaceAll("_", " ")}</dd>
         </div>
         <div>
           <dt>Fulfillment</dt>

@@ -95,10 +95,12 @@ function fixture(
         description: "Listen to the full collection at your own pace.",
         range: { from: 1, to: episodes },
         available: true,
-        days: 30,
-        pricePaise: price * 100,
+        currency: "INR",
+        durationUnit: "day",
+        durationCount: 30,
+        priceMinor: price * 100,
         ...(id === "emperor"
-          ? { originalPaise: 17900, badge: "Special offer" }
+          ? { originalMinor: 17900, badge: "Special offer" }
           : {}),
       },
       {
@@ -107,9 +109,11 @@ function fixture(
         description: "Extra time for long listening sessions and replays.",
         range: { from: 1, to: episodes },
         available: true,
-        days: 90,
-        pricePaise: (price * 2 + 29) * 100,
-        originalPaise: price * 300,
+        currency: "INR",
+        durationUnit: "day",
+        durationCount: 90,
+        priceMinor: (price * 2 + 29) * 100,
+        originalMinor: price * 300,
       },
     ],
   };
@@ -306,14 +310,20 @@ export async function getCatalog(): Promise<Catalog> {
     {
       title: "Legends of the Sky",
       items: [garud, emperor],
-      plan: { id: "legends", days: 30, pricePaise: 16900 },
-      regularPaise: garud.plans[0].pricePaise + emperor.plans[0].pricePaise,
+      plan: {
+        id: "legends",
+        currency: "INR",
+        durationUnit: "day",
+        durationCount: 30,
+        priceMinor: 16900,
+      },
+      regularMinor: garud.plans[0].priceMinor + emperor.plans[0].priceMinor,
     },
     {
       title: "God King Emperor",
       items: [emperor],
       plan: emperor.plans[0],
-      regularPaise: emperor.plans[0].originalPaise,
+      regularMinor: emperor.plans[0].originalMinor,
     },
   ];
   return {

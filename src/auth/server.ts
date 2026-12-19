@@ -1,4 +1,5 @@
 import "server-only";
+import { dbCheck } from "@/backend/database";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -34,20 +35,26 @@ export const session = cache(async () => {
   return { client, id: user.id, email: user.email };
 });
 
-export type Role = "customer" | "administrator" | "support";
+export type Role =
+  "owner" | "finance" | "content" | "customer" | "administrator" | "support";
 const membership = cache(async () => {
   const verified = await session();
   if (!verified) return null;
   const { data, error } = await verified.client
-    .from("account_roles")
+    .from("user_roles")
     .select("role")
     .eq("user_id", verified.id)
     .maybeSingle();
-  if (error) throw new Error("Account roles unavailable");
-  const role: Role =
-    data?.role === "administrator" || data?.role === "support"
-      ? data.role
-      : "customer";
+  dbCheck(error, "account role");
+  const role: Role = [
+    "administrator",
+    "support",
+    "owner",
+    "content",
+    "finance",
+  ].includes(data?.role)
+    ? data!.role
+    : "customer";
   return { ...verified, role };
 });
 

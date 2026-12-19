@@ -17,11 +17,20 @@ const isOrigin = (value: string) => {
     return false;
   }
 };
-export const configured = Boolean(
-  url &&
-  isOrigin(url) &&
+export const databaseReady = Boolean(
+  url && isOrigin(url) && key?.startsWith("sb_publishable_") && key.length > 16,
+);
+export const demoMode =
   isOrigin(site) &&
-  key?.startsWith("sb_publishable_") &&
+  !url &&
+  !key &&
+  !process.env.SUPABASE_SERVICE_ROLE_KEY &&
+  process.env.ALLOW_DEMO_CATALOG !== "false" &&
+  (site.startsWith("http://localhost:") ||
+    site.startsWith("http://127.0.0.1:"));
+export const configured = Boolean(
+  databaseReady &&
+  isOrigin(site) &&
   (process.env.AUTH_SECRET?.length ?? 0) >= 32,
 );
 export const googleEnabled =

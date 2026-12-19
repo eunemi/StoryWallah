@@ -78,7 +78,7 @@ export function Hero({ items, explore, listen }: Props) {
                 </span>
               )}
             </div>
-            <p>{story.description}</p>
+            <p>{story.shortDescription || story.description}</p>
           </motion.div>
         </div>
         <div className="hero-actions flex gap-3">

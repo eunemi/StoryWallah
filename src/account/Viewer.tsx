@@ -8,7 +8,7 @@ import {
 } from "react";
 import { setBookmark } from "./actions";
 import { useLibrary } from "@/components/library";
-type Saved = { ids: string[]; failed: boolean } | null;
+type Saved = { ids: string[] } | null;
 const Viewer = createContext({
   signedIn: false,
   saved: [] as string[],

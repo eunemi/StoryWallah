@@ -8,21 +8,23 @@ export const genres = [
   "Action",
   "Science Fiction",
 ] as const;
-export type Genre = (typeof genres)[number];
+export type Genre = string;
 
 export const languages = ["English", "Hindi"] as const;
 export const statuses = ["Ongoing", "Completed"] as const;
 export type StoryStatus = (typeof statuses)[number];
-export type Language = (typeof languages)[number];
-export type Category = "Legends" | "Suspense" | "Heartstrings" | "Expeditions";
+export type Language = string;
+export type Category = string;
 export interface AccessPlan {
   id: string;
   name: string;
   description: string;
-  days: number;
+  durationUnit: "hour" | "day" | "month" | "lifetime";
+  durationCount: number | null;
+  currency: string;
   range: { from: number; to: number };
-  originalPaise?: number;
-  pricePaise: number;
+  originalMinor?: number;
+  priceMinor: number;
   badge?: string;
   available: boolean;
 }
@@ -40,10 +42,16 @@ export interface StoryMedia {
   previews: AudioPreview[];
 }
 export interface Story {
+  seoTitle?: string;
+  seoDescription?: string;
+  shortDescription?: string;
+  rating?: string;
+  trailer?: string;
   id: string;
   slug: string;
   title: string;
   genre: Genre;
+  genres?: string[];
   language: Language;
   category: Category;
   episodes: number;
@@ -55,35 +63,46 @@ export interface Story {
   plans: AccessPlan[];
 }
 export interface Offer {
+  membership?: boolean;
   title: string;
   items: Story[];
-  plan: Pick<AccessPlan, "id" | "days" | "pricePaise">;
-  regularPaise?: number;
+  plan: Pick<AccessPlan, "id" | "durationCount" | "currency" | "priceMinor"> & {
+    durationUnit: AccessPlan["durationUnit"] | null;
+  };
+  regularMinor?: number;
 }
 export interface Catalog {
+  genres?: string[];
   featured: Story[];
   collections: { id: CollectionId; title: string; items: Story[] }[];
   offers: Offer[];
 }
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 0,
-});
-export const rupees = (paise: number) => currency.format(paise / 100);
+export function money(minor: number, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 0,
+  }).format(minor / 100);
+}
+export function duration(plan: Offer["plan"]) {
+  const { durationUnit: unit, durationCount: n } = plan;
+  if (!unit) return "Varies by story";
+  if (unit === "lifetime") return "Lifetime";
+  return n + " " + unit + (n === 1 ? "" : "s");
+}
 export function startingPlan(story: Story) {
   return story.plans
     .filter((p) => p.available)
-    .sort((a, b) => a.pricePaise - b.pricePaise)[0] as AccessPlan | undefined;
+    .sort((a, b) => a.priceMinor - b.priceMinor)[0] as AccessPlan | undefined;
 }
 export function discount(plan: AccessPlan) {
-  return plan.originalPaise && plan.originalPaise > plan.pricePaise
-    ? Math.round(100 * (1 - plan.pricePaise / plan.originalPaise))
+  return plan.originalMinor && plan.originalMinor > plan.priceMinor
+    ? Math.round(100 * (1 - plan.priceMinor / plan.originalMinor))
     : 0;
 }
 export const startingPrice = (story: Story) => {
   const plan = startingPlan(story);
-  return plan ? rupees(plan.pricePaise) : null;
+  return plan ? money(plan.priceMinor, plan.currency) : null;
 };
 export const episodes = (story: Story) =>
   story.episodes.toLocaleString("en-IN") + " Episodes";
@@ -122,6 +141,7 @@ export function catalogUrl(filters: Partial<StoryFilters>) {
   return "/stories" + (params.size ? "?" + params : "");
 }
 export interface SearchResult {
+  facets?: { genres: string[]; languages: string[] };
   items: Story[];
   filters: StoryFilters;
   total: number;

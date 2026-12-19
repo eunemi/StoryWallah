@@ -19,7 +19,7 @@ export async function authenticate(
     .trim()
     .toLowerCase();
   const password = String(form.get("password") ?? "");
-  const next = destination(nextInput);
+  const next = await destination(nextInput);
   const fail = (error: string) => ({ error, email });
   if (!configured) return fail(unavailable);
   const callback = new URL("/auth/callback", site);

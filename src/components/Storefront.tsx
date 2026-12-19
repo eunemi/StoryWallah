@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import {
   genres,
-  rupees,
+  duration,
+  money,
   type Catalog,
   type Genre,
   storyPath,
@@ -101,7 +102,7 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
     const Icon = [Flame, Zap, Clock3][i] ?? BookOpen;
     return (
       <Collection
-        key={list.title}
+        key={list.id}
         {...list}
         icon={<Icon fill={i === 0 ? "currentColor" : "none"} />}
         viewAll={catalogUrl({
@@ -117,7 +118,18 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
       <main id="main">
         <Hero items={featured} explore={explore} listen={setPreview} />
         <div className="wrap content">
-          {!collections.length && <p>No stories available yet.</p>}
+          {!featured.length && (
+            <section className="empty-results">
+              <h1>Explore Stories</h1>
+              <p>No featured stories yet.</p>
+              <button
+                className="btn primary"
+                onClick={() => router.push("/stories")}
+              >
+                Browse all stories
+              </button>
+            </section>
+          )}
           {collections[0] && collection(collections[0], 0)}
           <section id="genres">
             <h2>
@@ -125,8 +137,10 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
               Browse by Genre
             </h2>
             <div className="genres">
-              {genres.map((g) => {
-                const Icon = genreIcons[g];
+              {(catalog.genres ?? genres).map((g) => {
+                const Icon = Object.hasOwn(genreIcons, g)
+                  ? genreIcons[g]
+                  : BookOpen;
                 return (
                   <button
                     key={g}
@@ -148,7 +162,7 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
             </h2>
             <div className="offers">
               {offers.map((o) => (
-                <button key={o.title} onClick={() => setPanel(o)}>
+                <button key={o.plan.id} onClick={() => setPanel(o)}>
                   <Image
                     src={o.items[0].media.cover}
                     width={150}
@@ -157,13 +171,20 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
                   />
                   <span className="relative">
                     <small>
-                      {o.items.length > 1 ? "Story bundle" : "Featured plan"} ·{" "}
-                      {o.plan.days} days
+                      {o.membership
+                        ? "Membership"
+                        : o.items.length > 1
+                          ? "Story bundle"
+                          : "Featured plan"}{" "}
+                      · {duration(o.plan)}
                     </small>
                     <strong>{o.title}</strong>
                     <span className="flex items-center gap-3">
-                      <b>{rupees(o.plan.pricePaise)}</b>
-                      <s>{o.regularPaise && rupees(o.regularPaise)}</s>
+                      <b>{money(o.plan.priceMinor, o.plan.currency)}</b>
+                      <s>
+                        {o.regularMinor &&
+                          money(o.regularMinor, o.plan.currency)}
+                      </s>
                       <ArrowRight size={18} />
                     </span>
                   </span>
@@ -171,7 +192,9 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
               ))}
             </div>
             <p className="note mt-4">
-              Sample offers only. Checkout is unavailable.
+              {offers.length
+                ? "Checkout is unavailable."
+                : "No current offers."}
             </p>
           </section>
         </div>
@@ -179,11 +202,11 @@ export function Storefront({ catalog }: { catalog: Catalog }) {
       {panel && (
         <Dialog title={panel.title} close={() => setPanel(null)}>
           <p className="text-gold">
-            {panel.plan.days} days · {rupees(panel.plan.pricePaise)}
+            {duration(panel.plan)} ·{" "}
+            {money(panel.plan.priceMinor, panel.plan.currency)}
           </p>
           <p className="note mt-2">
-            Sample offer only. Purchases are unavailable. Explore the included
-            stories below.
+            Purchases are unavailable. Explore the included stories below.
           </p>
           {panel.items.map((s) => (
             <button

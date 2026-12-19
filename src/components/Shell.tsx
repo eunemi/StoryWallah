@@ -1,4 +1,5 @@
 "use client";
+import type { Design } from "@/admin/design";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,19 +17,40 @@ const info = {
   "Refund Policy": "The refund policy hasn’t been published yet.",
 };
 type Info = keyof typeof info;
-function Brand() {
+function Brand({ logo }: { logo?: string }) {
   return (
     <Link href="/" className="brand">
-      <Image src="/icon.svg" width={42} height={40} alt="" unoptimized />
+      <Image
+        src={logo || "/icon.svg"}
+        width={42}
+        height={40}
+        alt=""
+        unoptimized
+      />
       Story<span>Wallah</span>
     </Link>
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  site,
+}: {
+  children: ReactNode;
+  site: Design;
+}) {
   const pathname = usePathname();
   const { signedIn } = useViewer();
   const [panel, setPanel] = useState<Info | "menu" | "library" | null>(null);
+  if (pathname === "/admin" || pathname.startsWith("/admin/"))
+    return <>{children}</>;
+  if (site.maintenance && (pathname === "/" || pathname.startsWith("/stories")))
+    return (
+      <main className="empty-results">
+        <h1>Maintenance in progress</h1>
+        <p>{site.announcement || "Please visit again soon."}</p>
+      </main>
+    );
   const close = () => setPanel(null);
   const inform = (title: Info) => setPanel(title);
   const links = (
@@ -79,9 +101,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <Link href="#main" className="skip">
         Skip to content
       </Link>
+      {site.announcement && (
+        <div className="text-center py-2 bg-rose-800">{site.announcement}</div>
+      )}
       <header>
         <div className="wrap flex items-center justify-between">
-          <Brand />
+          <Brand logo={site.logo} />
           <nav aria-label="Main">{links}</nav>
           <div className="header-actions">
             <Link
@@ -106,12 +131,27 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {children}{" "}
+      {pathname === "/" && site.promotion && (
+        <Image
+          src={site.promotion}
+          width={1300}
+          height={360}
+          alt="Promotion"
+          className="wrap my-6"
+        />
+      )}
+      {pathname === "/" && site.faq && (
+        <details className="wrap my-6">
+          <summary>Frequently asked questions</summary>
+          <p className="whitespace-pre-line">{site.faq}</p>
+        </details>
+      )}
       <footer>
         <div className="wrap footer-grid">
           <div>
-            <Brand />
-            <p>Audio stories for every imagination.</p>
-            <p>Development preview · Sample catalog and prices</p>
+            <Brand logo={site.logo} />
+            <p>{site.footer || "Audio stories for every imagination."}</p>
+            <p>Development preview · Checkout unavailable</p>
           </div>
           <div>
             <h2>Discover</h2>
@@ -119,6 +159,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div>
             <h2>Connect</h2>
+            {site.contact && <p>{site.contact}</p>}
+            {site.telegram && <a href={site.telegram}>Telegram support</a>}
+            {site.social && <a href={site.social}>Follow us</a>}
             <Link href="/#how">How it works</Link>
             {signedIn ? (
               <>

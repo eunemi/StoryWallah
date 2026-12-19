@@ -15,7 +15,7 @@ import { useViewer } from "@/account/Viewer";
 import {
   episodes,
   startingPlan,
-  rupees,
+  money,
   storyPath,
   discount,
   type Story,
@@ -76,7 +76,7 @@ export function Cards({ items, onVisit }: StoriesProps) {
             <div className="price-row">
               {plan ? (
                 <span>
-                  From <b>{rupees(plan.pricePaise)}</b>
+                  From <b>{money(plan.priceMinor, plan.currency)}</b>
                 </span>
               ) : (
                 "Unavailable"

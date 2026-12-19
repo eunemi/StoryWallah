@@ -5,14 +5,14 @@ import Link from "next/link";
 import { ArrowRight, Clock3, Headphones, LockKeyhole } from "lucide-react";
 import {
   discount,
-  rupees,
+  duration,
+  money,
   startingPlan,
   type AccessPlan,
   type Story,
 } from "@/domain/catalog";
 import { Dialog } from "./Dialogs";
 
-const duration = (p: AccessPlan) => p.days + (p.days === 1 ? " day" : " days");
 const range = (p: AccessPlan) =>
   "Episodes " +
   p.range.from.toLocaleString("en-IN") +
@@ -45,9 +45,7 @@ export function PlanSelector({
       <div>
         <section aria-labelledby="plans-title">
           <h2 id="plans-title">Choose an access plan</h2>
-          <p className="note">
-            Sample pricing · Checkout is unavailable in this preview.
-          </p>
+          <p className="note">Checkout is unavailable in this preview.</p>
           <fieldset className="plan-list">
             <legend className="sr-only">Available plans</legend>
             {story.plans.map((p) => (
@@ -65,10 +63,11 @@ export function PlanSelector({
                   {p.badge && <small>{p.badge}</small>}
                 </span>
                 <span className="plan-cost">
-                  <b>{rupees(p.pricePaise)}</b>
-                  {discount(p) > 0 && p.originalPaise && (
+                  <b>{money(p.priceMinor, p.currency)}</b>
+                  {discount(p) > 0 && p.originalMinor && (
                     <span>
-                      <s>{rupees(p.originalPaise)}</s> {discount(p)}% off
+                      <s>{money(p.originalMinor, p.currency)}</s> {discount(p)}%
+                      off
                     </span>
                   )}
                 </span>
@@ -103,7 +102,7 @@ export function PlanSelector({
             <p>{range(plan)}</p>
             <div className="summary-price">
               <span>Total</span>
-              <b>{rupees(plan.pricePaise)}</b>
+              <b>{money(plan.priceMinor, plan.currency)}</b>
             </div>
           </div>
           {purchase}
@@ -117,7 +116,7 @@ export function PlanSelector({
         <div className="mobile-summary">
           <div aria-live="polite">
             <strong>
-              {rupees(plan.pricePaise)} · {duration(plan)}
+              {money(plan.priceMinor, plan.currency)} · {duration(plan)}
             </strong>
             <span>Preview only</span>
           </div>
@@ -130,7 +129,8 @@ export function PlanSelector({
             {story.title} · {plan.name}
           </p>
           <p>
-            {range(plan)} · {duration(plan)} · {rupees(plan.pricePaise)}
+            {range(plan)} · {duration(plan)} ·{" "}
+            {money(plan.priceMinor, plan.currency)}
           </p>
           <p className="note mt-4">
             This is a development preview. Payments and private Telegram access

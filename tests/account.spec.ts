@@ -15,15 +15,13 @@ const protectedPaths = [
 test("Guests and invalid cookies cannot open account pages", async ({
   page,
 }) => {
-  await page
-    .context()
-    .addCookies([
-      {
-        url: "http://127.0.0.1:3210",
-        name: "sb-127-auth-token",
-        value: "invalid",
-      },
-    ]);
+  await page.context().addCookies([
+    {
+      url: "http://127.0.0.1:3210",
+      name: "sb-127-auth-token",
+      value: "invalid",
+    },
+  ]);
   for (const path of protectedPaths) {
     await page.goto(path);
     await expect(page).toHaveURL("/login?next=" + encodeURIComponent(path));

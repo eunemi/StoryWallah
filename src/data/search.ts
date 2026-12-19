@@ -1,25 +1,14 @@
 import "server-only";
-import {
-  collections,
-  genres,
-  languages,
-  sorts,
-  statuses,
-  startingPlan,
-  type SearchResult,
-  type Story,
-  type StoryFilters,
-} from "@/domain/catalog";
+import { startingPlan, type SearchResult, type Story } from "@/domain/catalog";
+import { parse, type Params } from "@/domain/filters";
 import { published, featured, shelves } from "./catalog";
-
-export type Params = Record<string, string | string[] | undefined>;
 const pageSize = 8;
 const index = published.map((entry) => ({
   ...entry,
   keywords: [entry.story.title, entry.story.genre, entry.story.language]
     .join(" ")
     .toLowerCase(),
-  price: startingPlan(entry.story)?.pricePaise,
+  price: startingPlan(entry.story)?.priceMinor,
 }));
 // Build each fixture ordering once. A database adapter can use the same filters and page contract.
 function priceOrder(direction: 1 | -1) {
@@ -35,28 +24,6 @@ const ordered = {
   recent: [...index].sort((a, b) => a.recency - b.recency),
   popular: [...index].sort((a, b) => a.popularity - b.popularity),
 };
-function parse(params: Params): StoryFilters {
-  const read = (key: string) => {
-    const value = params[key];
-    return typeof value === "string" ? value.trim() : "";
-  };
-  const amount = (key: string) =>
-    /^\d{1,9}(\.\d{1,2})?$/.test(read(key)) ? Number(read(key)) : undefined;
-  return {
-    q: typeof params.q === "string" ? params.q.slice(0, 100) : "",
-    sort:
-      Object.keys(sorts).find(
-        (s): s is keyof typeof sorts => s === read("sort"),
-      ) ?? "popular",
-    genre: genres.find((g) => g === read("genre")),
-    status: statuses.find((s) => s === read("status")),
-    language: languages.find((l) => l === read("language")),
-    collection: collections.find((c) => c === read("collection")),
-    min: amount("min"),
-    max: amount("max"),
-    page: Math.max(1, Math.floor(Number(read("page"))) || 1),
-  };
-}
 export function search(params: Params): SearchResult {
   const filters = parse(params);
   const { q, genre, status, language, min, max, sort } = filters;

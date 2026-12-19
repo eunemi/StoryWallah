@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
-    "format": "prettier --write src tests *.ts *.mjs"
+    "format": "prettier --write src tests *.ts *.mjs",
+    "test:db": "bash supabase/tests/run.sh"
   },
   "private": true,
   "dependencies": {
@@ -16,13 +17,16 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "@types/papaparse": "^5.5.3",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
+    "papaparse": "^5.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

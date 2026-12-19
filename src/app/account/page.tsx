@@ -1,37 +1,34 @@
-import { requestTime } from "@/account/data";
 import Link from "next/link";
 import Image from "next/image";
 import { LibraryBig, Clock3, ReceiptText, ChevronRight } from "lucide-react";
-import { profile, subscriptions, orders, telegram } from "@/account/data";
-import { status } from "@/account/model";
+import { profile, accountTotals, telegram } from "@/account/data";
 import { Saved, ConnectionStatus } from "@/account/Sections";
 import { requireAccount } from "@/auth/server";
 
 export default async function Overview() {
   await requireAccount();
-  const [user, access, purchases, connection] = await Promise.all([
+  const [user, totals, connection] = await Promise.all([
     profile(),
-    subscriptions(),
-    orders(),
+    accountTotals(),
     telegram(),
   ]);
-  const time = requestTime();
+
   const stats = [
     {
       label: "Active stories",
-      value: access.filter((a) => status(a, time) === "active").length,
+      value: totals.active,
       href: "/account/library?view=active",
       icon: LibraryBig,
     },
     {
       label: "Expired access",
-      value: access.filter((a) => status(a, time) === "expired").length,
+      value: totals.expired,
       href: "/account/library?view=expired",
       icon: Clock3,
     },
     {
       label: "Orders",
-      value: purchases.length,
+      value: totals.purchases,
       href: "/account/orders",
       icon: ReceiptText,
     },

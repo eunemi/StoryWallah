@@ -1,9 +1,11 @@
+import { pages, route } from "@/admin/schema";
 import "server-only";
-import { getStory } from "@/data/catalog";
+import { getStory } from "@/backend/catalog";
 import { catalogUrl, storyPath } from "@/domain/catalog";
-import { search } from "@/data/search";
+import { parseFilters } from "@/backend/catalog";
 
 const allowed = new Set([
+  ...pages.map(route),
   "/",
   "/account",
   "/account/library",
@@ -13,7 +15,7 @@ const allowed = new Set([
   "/account/telegram",
   "/account/support",
 ]);
-export function destination(value: unknown): string {
+export async function destination(value: unknown): Promise<string> {
   const fallback = "/account";
   if (
     typeof value !== "string" ||
@@ -26,9 +28,9 @@ export function destination(value: unknown): string {
   if (allowed.has(path)) return path;
   const params = new URLSearchParams(query);
   if (path === "/stories")
-    return catalogUrl(search(Object.fromEntries(params)).filters);
+    return catalogUrl(await parseFilters(Object.fromEntries(params)));
   if (!/^\/stories\/[a-z0-9-]+$/.test(path)) return fallback;
-  const story = getStory(path.slice("/stories/".length));
+  const story = await getStory(path.slice("/stories/".length));
   if (!story) return fallback;
   const selected = story.plans.find(
     (p) => p.available && p.id === params.get("plan"),

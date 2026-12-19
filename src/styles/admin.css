@@ -1,0 +1,449 @@
+.desk {
+  --bg: #0d0e12;
+  --card: #17181e;
+  --stroke: #ffffff19;
+  --sub: #abaebd;
+  --fg: #fafafa;
+  --rose: #ff8495;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 238px minmax(0, 1fr);
+  font-size: 15px;
+}
+.desk.bright {
+  --bg: #f5f5f8;
+  --card: white;
+  --stroke: #dedde6;
+  --fg: #191920;
+  --sub: #5f6172;
+  --rose: #ad1936;
+  color-scheme: light;
+}
+.desk svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.deskbar {
+  height: 100vh;
+  overflow: auto;
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  border-right: 1px solid var(--stroke);
+  padding: 16px 13px;
+  scrollbar-width: thin;
+}
+.deskbar small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sub);
+  margin: 22px 13px 7px;
+}
+.deskbar a,
+.desk button,
+.desk .pick,
+.topline,
+.actions,
+.find,
+.crumb,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deskbar a {
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  min-height: 42px;
+}
+.deskbar .mark {
+  gap: 0;
+  font-size: 20px;
+  letter-spacing: -1px;
+  font-weight: 800;
+}
+.mark span {
+  font-size: 27px;
+  margin-right: 9px;
+}
+.mark b,
+.mark span,
+.desk .actions a,
+.editor a {
+  color: var(--rose);
+}
+.deskbar a[aria-current],
+.deskbar a:hover,
+.desk button:hover {
+  background: #ea345421;
+  color: var(--rose);
+}
+.desk button,
+.desk .pick,
+.desk input,
+.desk select,
+.desk textarea {
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  min-height: 42px;
+  padding: 9px 13px;
+  font-size: 14px;
+  color: var(--fg);
+  min-width: 0;
+}
+.desk button,
+.desk .pick {
+  font-weight: 650;
+  justify-content: center;
+  cursor: pointer;
+}
+.desk .hot,
+.desk .hot:hover {
+  background: #cf1937;
+  color: white;
+}
+.desk input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  accent-color: #df1c40;
+}
+.desk .pick {
+  position: relative;
+  overflow: hidden;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.work,
+.workspace,
+.report,
+.sheet,
+.numbers > div {
+  min-width: 0;
+}
+.topline {
+  padding: 14px 4%;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--card);
+}
+.find {
+  flex: 1;
+  margin-right: auto;
+  max-width: 540px;
+}
+.find input {
+  flex: 1;
+  width: 0;
+}
+.find select {
+  max-width: 32%;
+}
+.topline b,
+.crumb,
+.hint,
+.line,
+.numbers span,
+.desk th,
+.blank {
+  color: var(--sub);
+  font-size: 14px;
+}
+.workspace {
+  padding: 30px 4% 80px;
+  max-width: 1700px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.workspace h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin: 8px 0 20px;
+}
+.desk h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.actions {
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.actions .actions {
+  margin: 0;
+  margin-right: auto;
+}
+.numbers,
+.reports,
+.editgrid {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr));
+}
+.reports,
+.editgrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.numbers > div,
+.sheet,
+.report,
+.blank,
+.sample,
+.hint {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  padding: 20px;
+}
+.numbers strong,
+.sample strong {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  margin-top: 10px;
+}
+.numbers > div:first-child,
+.sample {
+  background: linear-gradient(120deg, #9c163438, transparent), var(--card);
+  border-color: #df325453;
+}
+.line {
+  border-top: 1px solid var(--stroke);
+  padding-block: 13px;
+  justify-content: space-between;
+}
+.report {
+  margin-block: 18px;
+}
+.reports .report {
+  margin: 0;
+}
+.plot {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  overflow: auto;
+}
+.plot > div {
+  text-align: center;
+  flex: none;
+  min-width: 84px;
+  font-size: 12px;
+}
+.plot > div > div {
+  background: linear-gradient(#fa5e72, #ad1830);
+  border-radius: 7px;
+  margin: 8px 3px;
+}
+.sheet {
+  overflow: auto;
+  padding: 0;
+}
+.desk table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.desk td,
+.desk th {
+  padding: 15px;
+  border-bottom: 1px solid var(--stroke);
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+.desk th {
+  background: var(--bg);
+  font-size: 13px;
+}
+.desk td {
+  font-size: 14px;
+}
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #e4993320;
+  color: var(--fg);
+  border-radius: 20px;
+}
+.blank {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 50px 10px;
+  text-align: center;
+}
+.desk dialog {
+  background: var(--card);
+  color: var(--fg);
+  width: min(880px, 96vw);
+  overflow-wrap: anywhere;
+}
+.desk dialog p,
+.editor details {
+  margin: 10px 0;
+  color: var(--sub);
+}
+.editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.editgrid {
+  margin: 20px 0;
+}
+.editor textarea {
+  min-height: 100px;
+}
+.editor .actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  padding: 10px 0;
+}
+.desk [role="alert"] {
+  color: var(--rose);
+  padding: 12px;
+}
+.desk [role="status"] {
+  color: var(--fg);
+  padding: 14px;
+  border-left: 3px solid #36b981;
+  margin-bottom: 18px;
+}
+.desk .shade {
+  display: none;
+}
+@media (min-width: 901px) {
+  .desk.compact {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .compact .deskbar a,
+  .compact .deskbar button {
+    font-size: 0;
+    gap: 0;
+  }
+  .compact .mark span {
+    font-size: 22px;
+  }
+  .compact .deskbar small {
+    font-size: 0;
+  }
+}
+@media (max-width: 900px) {
+  .desk {
+    display: block;
+  }
+  .deskbar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 102;
+    width: min(270px, 85vw);
+    display: none;
+  }
+  .compact .deskbar {
+    display: block;
+  }
+  .compact .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    z-index: 101;
+    border: none;
+    width: 100%;
+  }
+  .topline b {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .reports,
+  .editgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .numbers > div {
+    padding: 14px;
+  }
+  .numbers strong {
+    font-size: 20px;
+  }
+  .topline {
+    flex-wrap: wrap;
+  }
+  .find {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .topline button:first-child {
+    margin-right: auto;
+  }
+  .desk thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .desk tbody,
+  .desk tr,
+  .desk td,
+  .desk table {
+    display: block;
+  }
+  .desk tr {
+    padding: 14px;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .desk td {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: none;
+    border: none;
+    padding: 6px 0;
+  }
+  .desk td[data-label]:before {
+    content: attr(data-label);
+    color: var(--sub);
+  }
+  .desk td span {
+    min-width: 0;
+  }
+  .desk td button {
+    width: 100%;
+  }
+  .desk .actions > * {
+    flex-grow: 1;
+  }
+  .desk input,
+  .desk select {
+    font-size: 16px;
+  }
+  .editor .actions {
+    position: static;
+  }
+  .find svg {
+    display: none;
+  }
+}

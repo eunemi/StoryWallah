@@ -25,18 +25,21 @@ import { Dialog } from "./Dialogs";
 
 function FilterFields({
   filters,
+  facets,
   set,
 }: {
   filters: StoryFilters;
+  facets: SearchResult["facets"];
   set: (values: Partial<StoryFilters>, delay?: boolean) => void;
 }) {
+  const choices = facets ?? { genres, languages };
   const invalid = (filters.min ?? 0) > (filters.max ?? Infinity);
   return (
     <div className="filter-fields">
       <fieldset>
         <legend>Genre</legend>
         <div className="chips">
-          {genres.map((genre) => (
+          {choices.genres.map((genre) => (
             <button
               key={genre}
               aria-pressed={filters.genre === genre}
@@ -54,11 +57,13 @@ function FilterFields({
         <select
           value={filters.language ?? ""}
           onChange={(e) =>
-            set({ language: languages.find((l) => l === e.target.value) })
+            set({
+              language: choices.languages.find((l) => l === e.target.value),
+            })
           }
         >
           <option value="">All languages</option>
-          {languages.map((l) => (
+          {choices.languages.map((l) => (
             <option key={l}>{l}</option>
           ))}
         </select>
@@ -154,7 +159,9 @@ export function Explore({ result }: { result: SearchResult }) {
     draft.min,
     draft.max,
   ].filter((v) => v !== undefined).length;
-  const fields = <FilterFields filters={draft} set={change} />;
+  const fields = (
+    <FilterFields facets={result.facets} filters={draft} set={change} />
+  );
   return (
     <main className="wrap discovery" id="main">
       <div className="discover-top">

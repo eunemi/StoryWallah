@@ -5,8 +5,8 @@ import { configured, googleEnabled } from "./config";
 import { destination } from "./destination";
 import type { Mode } from "./actions";
 import { session, canRecover } from "./server";
-import { getStory } from "@/data/catalog";
-import { rupees } from "@/domain/catalog";
+import { getStory } from "@/backend/catalog";
+import { duration, money } from "@/domain/catalog";
 import { redirect } from "next/navigation";
 
 const copy = {
@@ -36,9 +36,9 @@ export async function AuthPage({
   searchParams,
 }: AuthProps & { mode: Mode }) {
   const params = await searchParams;
-  const next = destination(params.next);
+  const next = await destination(params.next);
   const [path, query] = next.split("?");
-  const story = getStory(path.split("/")[2] ?? "");
+  const story = await getStory(path.split("/")[2] ?? "");
   const plan = story?.plans.find(
     (p) => p.id === new URLSearchParams(query).get("plan"),
   );
@@ -79,7 +79,8 @@ export async function AuthPage({
           <div className="intent">
             <b>{story.title}</b>
             <span>
-              {plan.name} · {plan.days} days · {rupees(plan.pricePaise)}
+              {plan.name} · {duration(plan)} ·{" "}
+              {money(plan.priceMinor, plan.currency)}
             </span>
           </div>
         )}

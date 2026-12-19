@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("Catalog filtering, URL restoration, and sorting", async ({ page }) => {
   await page.goto("/stories");
-  const grid = page.locator(".story-grid article");
+  const grid = page.locator(".story-grid:visible article");
   const search = page.getByRole("searchbox");
   const first = grid.first().locator("strong");
   await expect(first).toHaveText("The Tiger Queen");
@@ -11,37 +11,41 @@ test("Catalog filtering, URL restoration, and sorting", async ({ page }) => {
   await search.fill("Hindi");
   await expect(grid).toHaveCount(7);
   await search.clear();
-  await page.locator(".filters-panel").getByText("Fantasy").click();
+  await page.locator(".filters-panel:visible").getByText("Fantasy").click();
   await expect(grid).toHaveCount(3);
   await page
     .getByRole("combobox", { name: "Language", exact: true })
     .selectOption("Hindi");
-  await page.locator(".filters-panel").getByText("Ongoing").click();
-  await page.getByLabel("Minimum price").fill("120");
-  await page.getByLabel("Maximum price").fill("130");
+  await page.locator(".filters-panel:visible").getByText("Ongoing").click();
+  await page.getByRole("spinbutton", { name: "Minimum price" }).fill("120");
+  await page.getByRole("spinbutton", { name: "Maximum price" }).fill("130");
   await expect(page).toHaveURL(/max=130/);
   await expect(first).toHaveText("God King Emperor");
   await expect(grid).toHaveCount(1);
   await page.reload();
-  await expect(page.getByLabel("Minimum price")).toHaveValue("120");
-  await expect(page.getByLabel("Maximum price")).toHaveValue("130");
+  await expect(
+    page.getByRole("spinbutton", { name: "Minimum price" }),
+  ).toHaveValue("120");
+  await expect(
+    page.getByRole("spinbutton", { name: "Maximum price" }),
+  ).toHaveValue("130");
   await expect(
     page.getByRole("combobox", { name: "Language", exact: true }),
   ).toHaveValue("Hindi");
   await expect(
-    page.locator(".filters-panel").getByText("Ongoing"),
+    page.locator(".filters-panel:visible").getByText("Ongoing"),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Maximum price").fill("119");
+  await page.getByRole("spinbutton", { name: "Maximum price" }).fill("119");
   await expect(page.getByText("No stories found")).toBeVisible();
   await page
     .getByText("Clear all", { exact: true })
     .filter({ visible: true })
     .click();
   await expect(page).toHaveURL(/\/stories$/);
-  await page.locator(".filters-panel").getByText("Completed").click();
+  await page.locator(".filters-panel:visible").getByText("Completed").click();
   await expect(grid).toHaveCount(8);
   await expect(page.locator(".result-bar")).toContainText("8 stories");
-  await page.locator(".filters-panel").getByText("Clear all").click();
+  await page.locator(".filters-panel:visible").getByText("Clear all").click();
   const sort = page.getByRole("combobox", { name: "Sort by" });
   await sort.selectOption("low");
   await expect(first).toHaveText("Beyond Saturn");
@@ -55,14 +59,16 @@ test("Catalog filtering, URL restoration, and sorting", async ({ page }) => {
   await page.getByLabel("Previous page").click();
   await expect(first).toHaveText("Bombay After Dark");
   await page.goto("/stories?min=-5&page=999&status=unrecognized");
-  await expect(page.locator(".pagination")).toContainText("Page 2 of 2");
+  await expect(
+    page.getByRole("navigation", { name: "Catalog pages" }),
+  ).toContainText("Page 2 of 2");
 });
 
 test("All published story routes, recommendations, metadata and unknown slug", async ({
   page,
 }) => {
   await page.goto("/stories");
-  const cards = page.locator(".story-grid .card-link");
+  const cards = page.locator(".story-grid:visible .card-link");
   await expect(cards).toHaveCount(8);
   const gather = () =>
     cards.evaluateAll((nodes) =>
@@ -106,7 +112,7 @@ test("Preview transport, speed, volume, multiple tracks, and card navigation", a
   page,
 }) => {
   await page.goto("/stories");
-  await page.getByLabel("Preview God King Emperor").click();
+  await page.getByRole("button", { name: "Preview God King Emperor" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect

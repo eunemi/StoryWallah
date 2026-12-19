@@ -50,6 +50,7 @@ export const config = {
     "/",
     "/stories/:path*",
     "/account/:path*",
+    "/admin/:path*",
     "/login",
     "/register",
     "/forgot-password",

@@ -6,7 +6,7 @@ import { destination } from "@/auth/destination";
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const code = params.get("code");
-  const next = destination(params.get("next"));
+  const next = await destination(params.get("next"));
   const finish = (path: string) =>
     new NextResponse(null, {
       status: 303,
