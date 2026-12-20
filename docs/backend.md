@@ -42,6 +42,7 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | [Telegram](../supabase/migrations/202612240001_telegram.sql) | Account confirmation, channel verification, invitation authorization, membership and leased delivery jobs |
 | [Lifecycle](../supabase/migrations/202612250001_lifecycle.sql) | Expiration, notification dispatch, access audits, reconciliation and [operator controls](lifecycle.md) |
 | [Readiness](../supabase/migrations/202612260001_readiness.sql) | Verified session checks, scoped search, ticket throttling, sitemap, health checks and stale reservation cleanup |
+| [Launch](../supabase/migrations/202612270001_launch.sql) | Operator bootstrap, reviewed public policies and keyed API budgets |
 
 ### Ownership and relations
 

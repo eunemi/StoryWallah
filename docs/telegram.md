@@ -3,7 +3,7 @@
 ## Set up a private test deployment
 
 1. Open the verified [BotFather](https://t.me/BotFather), send `/newbot`, choose a display name and an available username ending in `bot`. Save the token in your deployment secret manager. Configure the bot picture, description and support details. Leave group privacy enabled. Use separate bots, channels and Supabase projects for development and production.
-2. Follow the [Supabase setup](../README.md#enable-supabase) and apply every migration through [202612260001_readiness.sql](../supabase/migrations/202612260001_readiness.sql). Keep sw_private out of PostgREST's exposed schemas. Never deploy test fixtures from supabase/tests.
+2. Follow the [Supabase setup](../README.md#enable-supabase) and apply every migration through [202612270001_launch.sql](../supabase/migrations/202612270001_launch.sql). Keep sw_private out of PostgREST's exposed schemas. Never deploy test fixtures from supabase/tests.
 3. Set the following variables on the server. Keep the existing Supabase service key, publishable key and AUTH_SECRET configured. Generate each additional secret separately with `openssl rand -hex 32`. The bot username excludes @. The optional support handle includes @.
 
 ```dotenv

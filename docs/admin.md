@@ -2,17 +2,7 @@
 
 ## First owner
 
-Follow [Supabase setup](../README.md#enable-supabase), through the December 24 Telegram migration. Register, verify the email address and independently confirm the intended owner's Auth UUID. A trusted database operator can provision that account once. Replace the placeholder before running this in the correct project's SQL editor.
-
-```sql
-insert into public.user_roles (user_id, role)
-select id, 'owner' from auth.users
-where id = '<verified UUID>'::uuid and email_confirmed_at is not null
-on conflict (user_id) do update set role = excluded.role
-returning user_id, role;
-```
-
-Expect exactly one returned row. Sign in at `/admin`. Open Staff roles to assign existing accounts. The UI cannot grant or remove ownership. Keep owner recovery under database operator control. Staff requests use the signed-in session. Keep `sw_private` out of the Data API.
+Use the [one-time database operator procedure](../ADMIN_USER_GUIDE.md#first-owner). Only the first verified owner can be provisioned this way. Existing ownership locks the procedure. Keep sw_private outside the Data API.
 
 | Role | Scope |
 | --- | --- |

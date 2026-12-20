@@ -1,6 +1,6 @@
 # Shopping and checkout
 
-Apply [all migrations](backend.md) in order through `202612260001_readiness.sql`. Set SITE_URL, AUTH_SECRET, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as described in the [setup guide](../README.md#enable-supabase). Keep SUPABASE_SERVICE_ROLE_KEY on the server. The server verifies the session and calls the restricted cart_service function. Never expose sw_private through the Data API. Disable the demo catalog in production. The offline sample cart only previews selections.
+Apply [all migrations](backend.md) in order through `202612270001_launch.sql`. Set SITE_URL, AUTH_SECRET, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as described in the [setup guide](../README.md#enable-supabase). Keep SUPABASE_SERVICE_ROLE_KEY on the server. The server verifies the session and calls the restricted cart_service function. Never expose sw_private through the Data API. Disable the demo catalog in production. The offline sample cart only previews selections.
 
 At the trusted reverse proxy, discard incoming X-Real-IP and set it to the actual client address. Guest mutation limits use a keyed hash of this value. Missing addresses share one bucket. Signed-in limits use the customer ID. The database limits order submissions to six and other mutations to sixty per minute per actor. Also rate-limit reads at the edge.
 

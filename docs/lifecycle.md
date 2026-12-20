@@ -2,7 +2,7 @@
 
 ## Install the scheduler
 
-Apply every migration through [202612260001_readiness.sql](../supabase/migrations/202612260001_readiness.sql) on staging first. Deploy the matching server and stop any old polling process. Keep `sw_private` outside PostgREST. The server needs the [Supabase settings](../README.md#enable-supabase), including the service role key, plus a separate random `TELEGRAM_WORKER_SECRET` of at least 32 characters. Generate it with `openssl rand -hex 32`. Use HTTPS. Never put the bearer in a URL or access log.
+Apply every migration through [202612270001_launch.sql](../supabase/migrations/202612270001_launch.sql) on staging first. Deploy the matching server and stop any old polling process. Keep `sw_private` outside PostgREST. The server needs the [Supabase settings](../README.md#enable-supabase), including the service role key, plus a separate random `TELEGRAM_WORKER_SECRET` of at least 32 characters. Generate it with `openssl rand -hex 32`. Use HTTPS. Never put the bearer in a URL or access log.
 
 A [systemd calendar timer](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) runs the same short POST on a Linux host twice a minute. It works with a remotely hosted Next.js application. This keeps the timer outside Next.js and avoids storing an HTTP secret in the database. One timer is enough initially. Persistent scheduling catches up after a host restart. PostgreSQL retains outstanding work across restarts. No process sleeps between requests.
 

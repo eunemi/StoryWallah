@@ -1,5 +1,9 @@
 # StoryWallah
 
+**Phase 12** · [Protected catalog preview](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app) · [Current verification and blockers](PRODUCTION_READINESS_REPORT.md). Commercial sales are disabled. Use the authorized Vercel team account to access staging.
+
+Start with [deployment](DEPLOYMENT_GUIDE.md), [environment setup](ENVIRONMENT_SETUP.md) and [owner provisioning](ADMIN_USER_GUIDE.md). Complete [payments](PAYMENT_SETUP.md), [Telegram](TELEGRAM_SETUP.md), [security and recovery](SECURITY_REPORT.md) and the [launch checklist](LAUNCH_CHECKLIST.md) before activation. The existing staging project has already received the migrations and test catalog.
+
 Phase 11 adds [production checks and the readiness report](PRODUCTION_READINESS_REPORT.md). Phase 10 adds [access expiration, renewal recovery and notifications](docs/lifecycle.md). Install the scheduler when upgrading. Phase 09 adds [Telegram linking and private channel delivery](docs/telegram.md). Phase 08 integrates [Razorpay website checkout](#razorpay-website-checkout), reconciliation, printable receipts and authorized refunds. Phase 07 added [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments default to disabled. Delivery requires a configured bot and scheduled worker.
 
 ## What’s available
@@ -72,7 +76,7 @@ Follow the [BotFather, channel and worker guide](docs/telegram.md). Configure TE
 
 ## Razorpay website checkout
 
-Use an isolated test deployment and a separate Supabase project for production. Apply migrations through [202612260001_readiness.sql](supabase/migrations/202612260001_readiness.sql). The first gateway order pins the database to its mode. Test entitlements and jobs must stay isolated from production delivery.
+Use an isolated test deployment and a separate Supabase project for production. Apply migrations through [202612270001_launch.sql](supabase/migrations/202612270001_launch.sql). The first gateway order pins the database to its mode. Test entitlements and jobs must stay isolated from production delivery.
 
 ### Merchant setup and Test Mode
 
@@ -106,7 +110,7 @@ RAZORPAY_LIVE_APPROVED=false
 
 Keep live mode disabled until merchant approval, KYC, test sign-off, delivery readiness and business review of the [Razorpay terms](https://razorpay.com/terms/) and applicable digital content policies. Get explicit approval for the business model. Confirm real bot delivery with test channels before launching. Digital goods offered inside bots or Mini Apps require [Telegram Stars](https://core.telegram.org/bots/payments-stars) with XTR. Keep the website payment flow independent and do not direct in-app buyers to Razorpay.
 
-After approval, provision a clean production database, an HTTPS production SITE_URL, separate live credentials and a separately registered live webhook. Use a production build with `RAZORPAY_MODE=live`, a matching `rzp_live_` key and `RAZORPAY_LIVE_APPROVED=true`. Verify capture settings and monitor reconciliation and fulfillment. Never copy test purchases into production.
+After approval, provision a clean production database, an HTTPS production SITE_URL, separate live credentials and a separately registered live webhook. Use a production build with `RAZORPAY_MODE=live`, a matching `rzp_live_` key and separate `RAZORPAY_LIVE_APPROVED=true`, `TELEGRAM_SALES_REVIEWED=true` and `LAUNCH_APPROVED=true` authorizations. Verify capture settings and monitor reconciliation and fulfillment. Never copy test purchases into production.
 
 ## Development checks
 
@@ -119,6 +123,10 @@ After approval, provision a clean production database, an HTTPS production SITE_
 | `npm run test:db` | Create an isolated PostgreSQL cluster and test migrations, RLS, transactions and concurrency |
 | `npm run test:stack` | Run the disposable Linux integration suite, responsive checks and local measurements |
 | `npm run test:local` | Run local integration tests on a separately prepared fixture |
+| `npm run check:runtime` | Check the current runtime configuration |
+| `npm run test:config` | Verify isolation and release controls |
+| `npm run test:preview` | Read-only deployment checks with a protected PREVIEW_URL |
+| `npm run monitor` | Check availability and worker health using the read-only monitoring bearer |
 | `npm run check:config` | Check launch configuration without printing values or contacting providers |
 | `npm run measure` | Measure an existing local production server on port 3210 |
 | `npm test` | Exercise the production build in Chromium using Playwright |

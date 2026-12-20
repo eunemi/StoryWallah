@@ -1,4 +1,37 @@
-# StoryWallah production readiness · Phase 11
+# StoryWallah production readiness · Phase 12
+
+**Staging is available. Hold production sales.** [Preview](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app) · [Admin entry](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app/admin) · [Tested revision](https://github.com/eunemi/StoryWallah/commit/552188245d39f36f77859e132da5719811e8a206) · [Launch gates](LAUNCH_CHECKLIST.md).
+
+The Vercel project is protected. Sign in with the authorized Vercel account. An initial deployment request without an explicit target was classified as production and canceled before release. Subsequent deployments used the staging target. The production branch remains unchanged. No commercial activation, real payment, paid subscription or custom domain purchase occurred. Temporary Vercel share access was used for automated testing. The protected URLs above omit access tokens.
+
+| Area | Verified | Still required |
+| --- | --- | --- |
+| Vercel | Node 22 staging deployment reached READY. Protected URL and read-only catalog with indexing disabled. | Stable callback origin, verified commercial plan, DNS and TLS on an owner-provided domain if desired. |
+| Supabase | Created storywallah-staging in ap-south-1 at a $0 monthly quote. Inspected empty schema, applied 12 versioned files, checked two private buckets, 55 policy entries and no application tables without RLS. Loaded 13 sample titles, 26 plans and zero orders. The older unrelated project was untouched. | Separate production database, independent media copies, restore rehearsal and operational ownership. |
+| Authentication and Admin | Anonymous admin request landed on login. Local Auth confirmed email, recovery, role isolation, owner bootstrap and approved policy publication. | Add the Preview-only server key and configure callbacks, custom SMTP and verified owner. Google optional. No hosted owner was created. |
+| Media | Synthetic signed uploads, rejection tests and restored object metadata passed locally. | Verify staging uploads, thumbnails, TUS, playback and separate byte-level backup. |
+| Razorpay | Disabled. Local signatures, failure, capture, refund, dispute and replay checks use fixtures. | Merchant account, KYC, platform eligibility, Test Mode and webhook evidence. |
+| Telegram | Mocked API and transactional tests passed. Generic notices default on. | Dedicated bot, private test channels, permissions, actual invitations, removal and renewed entry, and digital-goods approval. |
+| Scheduling | Enabled Cron and pg_net in staging. A temporary probe succeeded and was removed. The persistent staging sweep runs every 30 seconds. Observed 13 successful database runs and zero failures in the sampled history. | Secure full HTTP worker and webhook routes, provider credentials, authenticated dispatch and independent alerts. The database sweep never reports external delivery success. |
+| Monitoring | Sanitized events and independent probe implemented. Local home 200 in 49 ms, unauthorized probe 401 in 6 ms and authorized probe 204 in 5 ms. Hosted unauthenticated probe returned 401. | Enable external alerts, complete the privileged health check and test alert routing. |
+| Recovery | Disposable custom dump restored into a second DB. Matching counts for 14 stories including a test draft, one entitlement, nine storage records, 55 policies, one synthetic owner and one policy page. | Customer data, hosted recovery and media byte restoration were outside the rehearsal. |
+
+## Current verification evidence
+
+- `npm run test:config` passed four controls. `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:db` and `git diff --check` passed. npm audit returned zero known vulnerabilities. [Security notes](SECURITY_REPORT.md) cover Gitleaks, Supabase advisors and residual risk.
+- `npm test -- --workers=2` passed 39 cases, skipping 11 fixture-dependent cases. `npm run test:stack` passed all 15 tests including those 11. The combined suite covered 50 distinct Playwright cases, with 51 routes at 14 sizes and no document overflow above one pixel. These are Chromium checks.
+- `npm run test:preview` passed 20 deployed page checks plus admin redirect and protected health checks. Measured median navigation responseStart across five paths per width was 333 ms at 375 px, 39 ms at 820 px, 56 ms at 1280 px and 62 ms at 1920 px. One browser session ran the sizes in order. Cache warmth, region and network affect these numbers. No field data or real-device result is claimed.
+- The final loopback measurement showed 159 KiB JavaScript at both widths. Median LCP was 148 ms at 390 px and 196 ms at 1440 px. These are local results.
+- The first GitHub Actions run hit a 30-second checkout timeout. The revised test waits for the guest merge, has bounded action timeouts and runs the full two-order journey with a larger overall budget. [Verification run](https://github.com/eunemi/StoryWallah/actions/runs/50616745507) passed on the deployed revision, including the disposable stack and restore job.
+- `npm run check:config` correctly fails without commercial settings. No combined payment → invitation → membership → expiry → renewal journey has passed against live services. Keep all three approval flags false.
+
+See [deployment and costs](DEPLOYMENT_GUIDE.md), [environment setup](ENVIRONMENT_SETUP.md), [owner provisioning](ADMIN_USER_GUIDE.md), [Telegram](TELEGRAM_SETUP.md) and [payments](PAYMENT_SETUP.md).
+
+---
+
+## Archived Phase 11 evidence
+
+The remainder records the earlier local audit. Phase 12 supersedes its deployment status and health credential. Use HEALTH_CHECK_SECRET for current monitoring.
 
 **Decision — Hold production launch.** The local build and disposable integration environment support a staging rehearsal. Payment capture, Telegram membership changes, email delivery and production recovery still need external sign-off. No deployment or real charge was made. The audit includes the pending Phase 10 implementation.
 
@@ -71,7 +104,7 @@ The configured run uses axe at 1280 × 860 across these paths. The initial scan 
 
 Use Node 22.23.3 and `npm ci`, then build before running browser tests. Verification used Chromium 147 and PostgreSQL 17.6. Set `CHROMIUM_PATH=/usr/bin/chromium` or install the Playwright browser. The SQL suite requires Bash, PostgreSQL binaries on PATH and pg_trgm.
 
-For [the disposable integration suite](scripts/local-stack.mjs), use an isolated non-root Linux checkout with no runtime dotenv files, Docker with host networking, free loopback ports 3210 and 57451–57456, and cached images `supabase/gotrue:v2.199.0`, `supabase/storage-api:v1.37.8` and `postgrest/postgrest:v14.18`. Run `npm run test:stack`. It sets up a temporary database, synthetic accounts, a loopback gateway and SMTP capture, runs the measurement script and browser checks, then tears down the fixture. It does not require external credentials. Use `npm run test:local` only against an equivalent isolated fixture with the synthetic state and inbox paths supplied by the harness. Use `npm run measure` with a running local build for separate timing runs.
+For [the disposable integration suite](scripts/local-stack.mjs), use an isolated non-root Linux checkout with no runtime dotenv files, Docker with host networking, free loopback ports 3210 and 27451–27456, and cached images `supabase/gotrue:v2.199.0`, `supabase/storage-api:v1.37.8` and `postgrest/postgrest:v14.18`. Run `npm run test:stack`. It sets up a temporary database, synthetic accounts, a loopback gateway and SMTP capture, runs the measurement script and browser checks, then tears down the fixture. It does not require external credentials. Use `npm run test:local` only against an equivalent isolated fixture with the synthetic state and inbox paths supplied by the harness. Use `npm run measure` with a running local build for separate timing runs.
 
 ## Remaining production blockers
 
