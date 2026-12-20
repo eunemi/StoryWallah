@@ -44,6 +44,13 @@ begin
  if (select status from public.orders where id=oid)<>'paid' then raise exception 'failed refund';end if;
  perform public.gateway_service('observe','test',null,report||'{"refunds":[{"id":"rfnd_2","amount":500,"status":"processed"}]}');
  if (select status from public.orders where id=oid)<>'partially_refunded' or exists(select from public.entitlements where status='revoked') then raise exception 'partial';end if;
+ update sw_private.gateway_orders set next_check=now() where order_id=oid;
+ if public.lifecycle_worker('payment','{"mode":"test"}')->>'id' is distinct from oid::text or public.lifecycle_worker('payment','{"mode":"test"}')?'id' then raise exception 'Duplicate payment checks';end if;
+ perform public.lifecycle_worker('checked',d);
+ perform public.lifecycle_worker('dispute','{"payment":"pay_Test","mode":"test","id":"disp_Test","status":"under_review"}');
+ if (select count(*) from public.entitlements where status='suspended')<>2 then raise exception 'Disputed bundle';end if;
+ perform public.lifecycle_worker('dispute','{"payment":"pay_Test","mode":"test","id":"disp_Test","status":"won"}');
+ if exists(select from public.entitlements where status='active') then raise exception 'Unsafe dispute restoration';end if;
  perform public.gateway_service('observe','test',null,report||'{"refunds":[{"id":"rfnd_3","amount":15500,"status":"processed"}]}');
  perform public.gateway_service('observe','test',null,report);
  if (select status from public.orders where id=oid)<>'refunded' or (select count(*) from public.entitlements where status='revoked')<>2 then raise exception 'full';end if;

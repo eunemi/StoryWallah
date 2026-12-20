@@ -93,18 +93,21 @@ export async function subscriptions(
   dbCheck(error, "subscriptions");
   const rows = data ?? [];
   if (!rows.length) return { rows, pages: 0 };
-  const ids = await client
-    .from("entitlements")
-    .select("id")
-    .eq("user_id", id)
-    .in(
-      "id",
-      rows.map((row) => row.id),
-    );
-  dbCheck(ids.error, "purchase references");
-  const current = new Set(ids.data?.map((x) => x.id));
+  const info = await client.rpc("lifecycle_account", {
+    op: "access",
+    d: { ids: rows.map((row) => row.id) },
+  });
+  dbCheck(info.error, "access delivery");
+  const current = info.data as Record<
+    string,
+    Pick<Access, "membership" | "renewed" | "revoke">
+  >;
   return {
-    rows: rows.map((row) => ({ ...row, modern: current.has(row.id) })),
+    rows: rows.map((row) => ({
+      ...row,
+      ...current[row.id],
+      modern: Object.hasOwn(current, row.id),
+    })),
     pages: Math.ceil((count ?? 0) / pageSize),
   };
 }

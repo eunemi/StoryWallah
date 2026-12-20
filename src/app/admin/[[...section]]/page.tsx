@@ -1,3 +1,5 @@
+import { Automation, type Snapshot } from "@/admin/Automation";
+import { dbCheck } from "@/backend/database";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Panel, Records } from "@/admin/Panel";
@@ -6,10 +8,19 @@ import { route, title, permissions, options, type Row } from "@/admin/schema";
 import { money } from "@/domain/catalog";
 import "@/styles/admin.css";
 
-export const metadata = {
-  title: "Administration | StoryWallah",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ section?: string[] }>;
+}) {
+  const key = (await params).section?.[0];
+  return {
+    title:
+      (key && permissions.owner.includes(key) ? title(key) : "Overview") +
+      " | StoryWallah Admin",
+    robots: { index: false, follow: false },
+  };
+}
 export default async function Page({
   params,
   searchParams,
@@ -20,8 +31,32 @@ export default async function Page({
   const { section = [] } = await params;
   if (section.length > 1) notFound();
   const s = section[0] ?? "overview";
-  const { role } = await guard(s);
+  const { role, client } = await guard(s);
   const query = await searchParams;
+  if (s === "automation" || s === "notifications") {
+    const page = Math.max(1, Math.min(3334, parseInt(query.page || "") || 1));
+    const state = query.status === "failed" ? "failed" : "";
+    const { data, error } = await client.rpc("lifecycle_admin", {
+      op: "overview",
+      d: { offset: (page - 1) * 30, state },
+    });
+    dbCheck(error, "automation");
+    const info = data as Snapshot;
+    const alerts = [
+      !info.healthy ? "Scheduler heartbeat missing or overdue." : "",
+      info.counts.Failed ? "Failed jobs need review." : "",
+    ].filter(Boolean);
+    return (
+      <Panel section={s} role={role} alerts={alerts}>
+        <Automation
+          info={info}
+          page={page}
+          failed={!!state}
+          notifications={s === "notifications"}
+        />
+      </Panel>
+    );
+  }
   const allowed = permissions[role];
   const summary = s === "analytics" || s === "overview";
   const unit = options.currency.includes(query.unit ?? "")

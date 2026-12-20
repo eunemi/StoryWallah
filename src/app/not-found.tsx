@@ -1,4 +1,8 @@
 import Link from "next/link";
+export const metadata = {
+  title: "Page not found | StoryWallah",
+  robots: { index: false, follow: false },
+};
 export default function Missing() {
   return (
     <main id="main" className="empty-results min-h-[60vh]">

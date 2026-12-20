@@ -1,5 +1,3 @@
-import { setTimeout as wait } from "node:timers/promises";
-
 const { SITE_URL: origin, TELEGRAM_WORKER_SECRET: key } = process.env;
 function destination() {
   try {
@@ -20,35 +18,18 @@ if (!key || key.length < 32 || !endpoint) {
   );
   process.exit(1);
 }
-let stopping = false;
-for (const signal of ["SIGTERM", "SIGINT"])
-  process.once(signal, () => {
-    stopping = true;
+try {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { authorization: "Bearer " + key },
+    redirect: "error",
+    signal: AbortSignal.timeout(59000),
   });
-while (!stopping) {
-  let delay = 15000;
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { authorization: "Bearer " + key },
-      redirect: "error",
-      signal: AbortSignal.timeout(120000),
-    });
-    if (response.ok) {
-      const { processed } = await response.json();
-      if (processed > 0)
-        console.log(JSON.stringify({ task: "telegram", processed }));
-      if (processed === 12) delay = 1000;
-    } else {
-      delay =
-        Math.max(30, Number(response.headers.get("Retry-After")) || 30) * 1000;
-      console.warn(
-        JSON.stringify({ task: "telegram", status: response.status, delay }),
-      );
-    }
-  } catch {
-    console.warn("Delivery endpoint unavailable. Retrying in 30 seconds.");
-    delay = 30000;
-  }
-  if (!stopping) await wait(delay);
+  if (!response.ok) throw Error("Worker unavailable");
+  console.log(JSON.stringify(await response.json()));
+} catch {
+  console.error(
+    "Lifecycle request failed. Check the scheduler, application and database logs.",
+  );
+  process.exitCode = 1;
 }

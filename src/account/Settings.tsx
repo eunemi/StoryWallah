@@ -79,7 +79,10 @@ export function Settings({ user, email }: { user: Profile; email: string }) {
         </select>
       </label>
       <h2>Notifications</h2>
-      <p>Preferences are saved now. Email notifications aren’t active yet.</p>
+      <p>
+        Choose reminders and announcements. Payment and access updates are sent
+        separately through available channels.
+      </p>
       <label className="preference">
         <input
           type="checkbox"
@@ -87,7 +90,7 @@ export function Settings({ user, email }: { user: Profile; email: string }) {
           checked={draft.story_updates}
           onChange={(e) => set({ ...draft, story_updates: e.target.checked })}
         />
-        New stories and releases
+        New stories, releases and announcements
       </label>
       <label className="preference">
         <input

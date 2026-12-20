@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   ChevronDown,
+  Bell,
 } from "lucide-react";
 import { useState } from "react";
 import { logout } from "@/auth/actions";
@@ -22,6 +23,7 @@ const pages = [
   { name: "Saved stories", path: "/account/saved", icon: Bookmark },
   { name: "Purchase history", path: "/account/orders", icon: ReceiptText },
   { name: "Telegram", path: "/account/telegram", icon: Send },
+  { name: "Notifications", path: "/account/notifications", icon: Bell },
   { name: "Settings", path: "/account/settings", icon: Settings },
   { name: "Customer support", path: "/account/support", icon: Headphones },
 ];

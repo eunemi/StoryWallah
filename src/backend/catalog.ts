@@ -19,6 +19,7 @@ import {
   type Catalog,
   type SearchResult,
 } from "@/domain/catalog";
+import { embed } from "@/media/types";
 import { parse, type Params } from "@/domain/filters";
 export type { Params } from "@/domain/filters";
 
@@ -65,9 +66,18 @@ export const record = z
     trailerDescription: text,
     placement: text,
     thumbnail: path.nullish().transform((x) => x ?? undefined),
-    trailer: text.transform((v) =>
-      v?.startsWith("/storage/") ? process.env.SUPABASE_URL + v : v,
-    ),
+    trailer: text
+      .refine(
+        (v) =>
+          !v ||
+          !!embed(v) ||
+          /^\/(?:art|previews|storage\/v1\/object\/public\/catalog)\/[a-zA-Z0-9_/-]+\.(?:mp4|webm)$/.test(
+            v,
+          ),
+      )
+      .transform((v) =>
+        v?.startsWith("/storage/") ? process.env.SUPABASE_URL + v : v,
+      ),
     author: text,
     narrator: text,
     cover: path.nullable(),

@@ -15,7 +15,16 @@ const path = z
   .optional();
 const link = z
   .string()
-  .regex(/^https:\/\//)
+  .url()
+  .max(2048)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  })
   .optional();
 const schema = z.object({
   logo: path,

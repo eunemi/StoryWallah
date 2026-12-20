@@ -5,6 +5,17 @@ import sharp from "sharp";
 import { session } from "@/auth/server";
 import { managed } from "./types";
 
+function checkedStorageUrl(value: string) {
+  const url = new URL(value);
+  if (
+    url.origin !== process.env.SUPABASE_URL ||
+    url.username ||
+    url.password ||
+    !url.pathname.startsWith("/storage/v1/object/sign/")
+  )
+    throw Error("Invalid storage path");
+  return url.href;
+}
 export function backend() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key || !process.env.SUPABASE_URL)
@@ -44,7 +55,8 @@ export async function verify(u: {
   const { data } = await store.createSignedUrl(key, 90);
   if (!data) throw Error("File could not be inspected.");
   const image = u.mime.startsWith("image/");
-  const response = await fetch(data.signedUrl, {
+  const response = await fetch(checkedStorageUrl(data.signedUrl), {
+    redirect: "error",
     cache: "no-store",
     headers: image ? {} : { Range: "bytes=0-" + Math.min(65535, u.bytes - 1) },
     signal: AbortSignal.timeout(20000),
@@ -110,7 +122,7 @@ export async function deliver(path: string, priv = false, small = false) {
     if (!data) return deny();
     // Next's local image optimizer rejects redirects. Stream verified public artwork only.
     if (!priv && kind !== "audio" && kind !== "trailer") {
-      const file = await fetch(data.signedUrl, {
+      const file = await fetch(checkedStorageUrl(data.signedUrl), {
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(15000),
@@ -134,7 +146,7 @@ export async function deliver(path: string, priv = false, small = false) {
     return new Response(null, {
       status: 307,
       headers: {
-        Location: data.signedUrl,
+        Location: checkedStorageUrl(data.signedUrl),
         "Cache-Control": priv ? "private, no-store" : "public, max-age=60",
         "Referrer-Policy": "no-referrer",
       },

@@ -55,7 +55,7 @@ test("Session-free forms and purchase return path", async ({ page }) => {
   await page.getByLabel("Hide new password").click();
   await expect(page.locator("#password")).toHaveAttribute("type", "password");
   if (!process.env.SUPABASE_URL)
-    await expect(page.locator(".auth-form .primary")).toBeDisabled();
+    await expect(page.locator(".auth-form .primary:visible")).toBeDisabled();
 });
 test("Expiry takes precedence for lapsed active access", () => {
   const record = {
@@ -86,7 +86,7 @@ test("Local Supabase verification, protected profile, wishlist, logout and passw
     await page.fill("#email", email);
     await page.fill("#password", pass);
   }
-  const submit = () => page.locator(".auth-form .primary").click();
+  const submit = () => page.locator(".auth-form .primary:visible").click();
   async function openMail() {
     const html = readFileSync(inbox!, "utf8");
     const url = new URL(
@@ -135,7 +135,7 @@ test("Local Supabase verification, protected profile, wishlist, logout and passw
   await page.getByLabel("Display name").fill("Test Listener");
   await page.locator(".avatars label").nth(1).click();
   await page.locator(".preferences select").selectOption("Hindi");
-  await page.getByLabel("New stories and releases").check();
+  await page.getByLabel("New stories, releases and announcements").check();
   await page.getByText("Save changes").click();
   await expect(
     page.getByText("Your preferences have been saved."),
@@ -143,7 +143,9 @@ test("Local Supabase verification, protected profile, wishlist, logout and passw
   await page.reload();
   await expect(page.getByLabel("Display name")).toHaveValue("Test Listener");
   await expect(page.locator(".preferences select")).toHaveValue("Hindi");
-  await expect(page.getByLabel("New stories and releases")).toBeChecked();
+  await expect(
+    page.getByLabel("New stories, releases and announcements"),
+  ).toBeChecked();
   await page.locator("#account-nav").getByText("Saved stories").click();
   await page.locator(".account-content .save").click();
   await expect(page.getByText("No saved stories yet")).toBeVisible();
@@ -151,7 +153,7 @@ test("Local Supabase verification, protected profile, wishlist, logout and passw
   await expect(page.getByText("Your library is empty")).toBeVisible();
   await page.locator("#account-nav").getByText("Telegram").click();
   await expect(
-    page.getByText("Connect Telegram", { exact: true }),
+    page.getByRole("button", { name: "Connect Telegram", exact: true }),
   ).toBeDisabled();
   await logout();
   await page.goto("/forgot-password");

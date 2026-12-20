@@ -1,6 +1,6 @@
 # StoryWallah
 
-Phase 09 adds [Telegram linking and private channel delivery](docs/telegram.md). Phase 08 integrates [Razorpay website checkout](#razorpay-website-checkout), reconciliation, printable receipts and authorized refunds. Phase 07 added [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments default to disabled. Delivery requires a configured bot and scheduled worker.
+Phase 11 adds [production checks and the readiness report](PRODUCTION_READINESS_REPORT.md). Phase 10 adds [access expiration, renewal recovery and notifications](docs/lifecycle.md). Install the scheduler when upgrading. Phase 09 adds [Telegram linking and private channel delivery](docs/telegram.md). Phase 08 integrates [Razorpay website checkout](#razorpay-website-checkout), reconciliation, printable receipts and authorized refunds. Phase 07 added [database carts, offers, checkout and renewals](docs/checkout.md). Phase 06 added [private Supabase Storage, direct uploads and media publishing](docs/storage.md) to the [staff dashboard](docs/admin.md) at [/admin](http://localhost:3000/admin) and connected the Next.js storefront and customer accounts to Supabase PostgreSQL. The [backend guide](docs/backend.md) covers migrations, roles, catalog management, pricing, order transactions, channel restrictions and verification. Live payments default to disabled. Delivery requires a configured bot and scheduled worker.
 
 ## What’s available
 
@@ -12,7 +12,7 @@ Phase 09 adds [Telegram linking and private channel delivery](docs/telegram.md).
 - [Sign in](http://localhost:3000/login), [registration](http://localhost:3000/register), email verification, password recovery and optional Google sign-in share the storefront design. Signing in from a plan returns you to that story with the available plan selected.
 - [Account](http://localhost:3000/account) shows active and expired access counts, orders, Telegram status and saved stories. Open the account menu on phones or use the desktop sidebar.
 - [My Library](http://localhost:3000/account/library) shows purchased access. [Purchase history](http://localhost:3000/account/orders) shows payment and delivery states. Both use server records and start empty. Eligible purchases support renewal from the library. Captured Razorpay orders include printable receipts. Connect Telegram and request personal invitations from Telegram settings.
-- [Saved stories](http://localhost:3000/account/saved) sync across signed-in sessions. [Settings](http://localhost:3000/account/settings) includes a display name, a choice of avatars, read-only verified email, a password reset link, language and notification preferences. Preferences are stored. Notification delivery is pending. [Support](http://localhost:3000/account/support) offers self-service help.
+- [Saved stories](http://localhost:3000/account/saved) sync across signed-in sessions. [Settings](http://localhost:3000/account/settings) includes a display name, a choice of avatars, read-only verified email, a password reset link, language and notification preferences. [Notifications](http://localhost:3000/account/notifications) shows delivered account messages. [Support](http://localhost:3000/account/support) offers self-service help.
 
 See the [desktop catalog](docs/screenshots/phase02-catalog-desktop.jpg), [desktop story](docs/screenshots/phase02-emperor-desktop.jpg) and [mobile story](docs/screenshots/phase02-emperor-mobile.jpg).
 
@@ -68,11 +68,11 @@ The [server auth client](src/auth/server.ts) uses HTTP-only, SameSite Lax cookie
 
 ## Telegram setup
 
-Follow the [BotFather, channel and worker guide](docs/telegram.md). Configure TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_WEBHOOK_SECRET and TELEGRAM_WORKER_SECRET on the server. Use separate random secrets, HTTPS and a dedicated test bot. Run `npm run telegram:setup` once per webhook deployment and supervise `npm run telegram:worker` continuously. Verify each private channel in Admin before activating its plans. See [Telegram settings](http://localhost:3000/account/telegram) to begin a ten-minute connection challenge. Match the ID shown by the bot before confirming.
+Follow the [BotFather, channel and worker guide](docs/telegram.md). Configure TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_WEBHOOK_SECRET and TELEGRAM_WORKER_SECRET on the server. Use separate random secrets, HTTPS and a dedicated test bot. Run `npm run telegram:setup` once per webhook deployment and schedule the [one-shot lifecycle worker](docs/lifecycle.md) every 30 seconds. Verify each private channel in Admin before activating its plans. See [Telegram settings](http://localhost:3000/account/telegram) to begin a ten-minute connection challenge. Match the ID shown by the bot before confirming.
 
 ## Razorpay website checkout
 
-Use an isolated test deployment and a separate Supabase project for production. Apply migrations through [202612240001_telegram.sql](supabase/migrations/202612240001_telegram.sql). The first gateway order pins the database to its mode. Test entitlements and jobs must stay isolated from production delivery.
+Use an isolated test deployment and a separate Supabase project for production. Apply migrations through [202612260001_readiness.sql](supabase/migrations/202612260001_readiness.sql). The first gateway order pins the database to its mode. Test entitlements and jobs must stay isolated from production delivery.
 
 ### Merchant setup and Test Mode
 
@@ -89,7 +89,7 @@ RAZORPAY_WEBHOOK_SECRET=
 RAZORPAY_LIVE_APPROVED=false
 ```
 
-4. In the matching Dashboard mode, open Webhooks and register `https://test.example.com/api/webhooks/razorpay` with the same webhook secret. Subscribe to `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed` and `refund.failed`. Use a publicly reachable HTTPS staging origin. Preserve the exact body and signature and event ID headers at the proxy. Limit request size to 256 KiB and rate-limit traffic at the edge. Monitor delivery errors. [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/) explains signing and retries.
+4. In the matching Dashboard mode, open Webhooks and register `https://test.example.com/api/webhooks/razorpay` with the same webhook secret. Subscribe to `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed` and `refund.failed`. Add all six [dispute events](docs/lifecycle.md#payment-recovery-and-disputes). Use a publicly reachable HTTPS staging origin. Preserve the exact body and signature and event ID headers at the proxy. Limit request size to 256 KiB and rate-limit traffic at the edge. Monitor delivery errors. [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/) explains signing and retries.
 5. Sign in with a test account. Choose a paid plan, review the coupon and terms, then select **Pay with Razorpay**. Follow [Standard Checkout testing instructions](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/) with official test instruments. Try success, failure, dismissal and retry. The hosted form controls available UPI apps, cards, wallets and net banking. Never enter real banking data in tests or log payment payloads. Only the public key ID, order ID and checkout display fields go to the widget.
 6. Confirm a captured payment in both dashboards, check one receipt in Purchase history, one grant job per item and the expected Telegram delivery state. Close the browser before callback on a second order and verify webhook recovery. Replay a delivery and confirm counts remain stable. In **Admin → Payments**, reconcile and issue partial then remaining refunds only on test purchases. Verify the refund states and the resulting access. Test a failed refund and monitor pending refunds before retrying.
 
@@ -117,11 +117,15 @@ After approval, provision a clean production database, an HTTPS production SITE_
 | `npm run format` | Reformat source, configuration and tests with Prettier |
 | `npm run build` | Compile, typecheck and prerender the app |
 | `npm run test:db` | Create an isolated PostgreSQL cluster and test migrations, RLS, transactions and concurrency |
+| `npm run test:stack` | Run the disposable Linux integration suite, responsive checks and local measurements |
+| `npm run test:local` | Run local integration tests on a separately prepared fixture |
+| `npm run check:config` | Check launch configuration without printing values or contacting providers |
+| `npm run measure` | Measure an existing local production server on port 3210 |
 | `npm test` | Exercise the production build in Chromium using Playwright |
 
 Use either the local demo or an isolated Supabase project containing the development seed for the browser suite. Build before testing. Install Chromium once with `npx playwright install chromium` or use an existing installation with `CHROMIUM_PATH=/usr/bin/chromium npm test`. Tests start the app on port 3210 and can reuse an existing local production server. Restart that server after changing the build.
 
-The suite covers viewport widths 320, 375, 390, 768, 1024, 1440 and 1920 px. It checks hero changes, overflow, navigation, all story routes, unknown slugs, filters, URL restoration, pagination, sorting, live price updates, offer details, local bookmarks, keyboard focus, audio metadata, playback, failed audio recovery and axe scans. Automated checks still need to be supplemented with real-device and assistive technology testing before release.
+The suite covers viewport widths 320, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920 and 2560 px. It checks hero changes, overflow, navigation, all story routes, unknown slugs, filters, URL restoration, pagination, sorting, live price updates, offer details, local bookmarks, keyboard focus, audio metadata, playback, failed audio recovery and axe scans. Automated checks still need to be supplemented with real-device and assistive technology testing before release.
 
 The account tests cover protected routes, invalid cookies, redirect validation, plan retention, password controls and access expiry. The full email workflow is opt-in. Use an isolated local Supabase stack with a loopback `SUPABASE_URL` starting with `http://127.0.0.1:`, `SITE_URL=http://127.0.0.1:3210`, the callback allowed for that origin and a local SMTP sink writing the latest HTML message to a file. Export the app variables and `SW_TEST_INBOX` with that file path before running `npm test`. The test creates a disposable account, follows the verification and recovery links, checks bookmarks and settings, signs out and checks both old and new passwords. Never point the inbox test at real mail.
 

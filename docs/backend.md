@@ -40,6 +40,8 @@ alter table public.wishlists validate constraint wishlists_story_id_fkey;
 | [Checkout](../supabase/migrations/202612220001_checkout.sql) | Guest and account carts, repricing, reservations, orders, free fulfillment and renewals |
 | [Payments](../supabase/migrations/202612230001_payments.sql) | Gateway order claims, event deduplication, refund reservations, reconciliation and receipts |
 | [Telegram](../supabase/migrations/202612240001_telegram.sql) | Account confirmation, channel verification, invitation authorization, membership and leased delivery jobs |
+| [Lifecycle](../supabase/migrations/202612250001_lifecycle.sql) | Expiration, notification dispatch, access audits, reconciliation and [operator controls](lifecycle.md) |
+| [Readiness](../supabase/migrations/202612260001_readiness.sql) | Verified session checks, scoped search, ticket throttling, sitemap, health checks and stale reservation cleanup |
 
 ### Ownership and relations
 
@@ -79,7 +81,7 @@ from public.stories where slug='god-king-emperor' and episodes>=1600;
 2. Each item preserves name, range, price before order discounts, duration, activation, window, promotional conditions and mapped channels. Order-level discounts and final amounts are frozen separately. A verified channel must belong to the same story and fit entirely inside the plan. The union of enabled channels must cover the exact episode range. A channel cannot conceal selected episodes from members. Provision different channels when content boundaries change. Actual channel contents and bot permissions still require operational verification before enabling a channel.
 3. The [gateway service](../src/payments/service.ts) checks provider records before calling the capture transaction. The transaction locks the order and checks currency, amount and payable state. Unique gateway transaction IDs, event IDs, item grants and job keys protect against replay. One transaction records the payment, marks the order paid, grants entitlements and queues fulfillment. A grant never marks Telegram delivery complete.
 4. Access uses UTC timestamps and half-open intervals. Hours and days use UTC arithmetic, months use calendar addition, and lifetime has no end. Immediate access starts at capture. First-join access remains pending until a verified account and recent joined membership exist for a purchased channel. Activation after an optional deadline fails. A renewal serializes on customer and story and appends to the latest active or scheduled expiry. The cart blocks overlapping purchases.
-5. The worker must recheck `channel_access` immediately before removal. A single active grant for the same customer and channel retains access. Expired, suspended, revoked, pending and future intervals do not count. The library computes effective expiry even if a worker is late. Run the Telegram worker continuously. Payment reconciliation remains operator-initiated.
+5. The [scheduled worker](lifecycle.md) checks authorization against every purchased mapping immediately before removal. Active coverage and eligible first-join grants protect membership. Payment checks also run periodically.
 
 ## Permissions and checks
 

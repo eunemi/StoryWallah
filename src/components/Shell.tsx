@@ -9,9 +9,6 @@ import { Dialog } from "./Dialogs";
 import { Library } from "./LibraryDialog";
 import { useViewer } from "@/account/Viewer";
 const info = {
-  "Customer Support": "Support contact details haven’t been published yet.",
-  Telegram: "The official Telegram link hasn’t been published yet.",
-  "Social Channels": "Official social links haven’t been published yet.",
   "Privacy Policy": "The privacy policy hasn’t been published yet.",
   "Terms and Conditions": "Terms and conditions haven’t been published yet.",
   "Refund Policy":
@@ -164,25 +161,11 @@ export function Shell({
           <div>
             <h2>Connect</h2>
             {site.contact && <p>{site.contact}</p>}
+
+            <Link href="/#how">How it works</Link>
+            <Link href="/account/support">Customer Support</Link>
             {site.telegram && <a href={site.telegram}>Telegram support</a>}
             {site.social && <a href={site.social}>Follow us</a>}
-            <Link href="/#how">How it works</Link>
-            {signedIn ? (
-              <>
-                <Link href="/account/support">Customer Support</Link>
-                <Link href="/account/telegram">Telegram</Link>
-              </>
-            ) : (
-              <>
-                <button onClick={() => inform("Customer Support")}>
-                  Customer Support
-                </button>
-                <button onClick={() => inform("Telegram")}>Telegram</button>
-              </>
-            )}
-            <button onClick={() => inform("Social Channels")}>
-              Social Channels
-            </button>
           </div>
           <div>
             <h2>Legal</h2>

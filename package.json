@@ -9,9 +9,13 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
     "format": "prettier --write src tests *.ts *.mjs",
+    "measure": "node scripts/measure.mjs",
+    "test:local": "playwright test -g \"Local |Responsive layouts|Public discovery|Private responses|Streaming webhooks\" --workers=1",
     "test:db": "bash supabase/tests/run.sh",
     "telegram:setup": "node --env-file-if-exists=.env.local scripts/telegram.mjs",
-    "telegram:worker": "node --env-file-if-exists=.env.local scripts/telegram-worker.mjs"
+    "telegram:worker": "node --env-file-if-exists=.env.local scripts/telegram-worker.mjs",
+    "check:config": "node --env-file-if-exists=.env.local scripts/check-config.mjs",
+    "test:stack": "node scripts/local-stack.mjs"
   },
   "private": true,
   "dependencies": {
@@ -21,7 +25,6 @@
     "@supabase/supabase-js": "^2.120.1",
     "@types/papaparse": "^5.5.3",
     "file-type": "^22.4.0",
-    "framer-motion": "^15.0.3",
     "grammy": "^1.48.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",

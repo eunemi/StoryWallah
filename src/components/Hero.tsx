@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+
 import {
   ArrowRight,
   Crown,
@@ -20,7 +20,7 @@ interface Props {
 }
 export function Hero({ items, explore, listen }: Props) {
   const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
+
   const story = items[index];
   if (!story) return null;
   const words = story.title.split(" ");
@@ -50,12 +50,7 @@ export function Hero({ items, explore, listen }: Props) {
       </div>
       <div className="wrap hero-layout">
         <div aria-live="polite" aria-atomic="true">
-          <motion.div
-            key={story.id}
-            initial={index === 0 || reduced ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
+          <div key={story.id} className={index ? "hero-reveal" : undefined}>
             <div className="eyebrow">
               <Crown size={18} strokeWidth={1.8} /> Featured Story <i />
             </div>
@@ -79,7 +74,7 @@ export function Hero({ items, explore, listen }: Props) {
               )}
             </div>
             <p>{story.shortDescription || story.description}</p>
-          </motion.div>
+          </div>
         </div>
         <div className="hero-actions flex gap-3">
           <button className="btn primary" onClick={() => explore(story)}>

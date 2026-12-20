@@ -5,6 +5,7 @@ const title = "Explore Audio Stories | StoryWallah";
 const description =
   "Browse audio series by genre, language, price and release status. Listen to free previews before choosing a plan.";
 export const metadata = {
+  alternates: { canonical: "/stories" },
   title,
   description,
   openGraph: {

@@ -1,0 +1,13 @@
+[Unit]
+Description=StoryWallah lifecycle pass
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+EnvironmentFile=/etc/storywallah-worker.env
+ExecStart=/usr/bin/node /opt/storywallah/scripts/telegram-worker.mjs
+TimeoutStartSec=65

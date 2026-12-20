@@ -1,3 +1,4 @@
+import { readWebhook } from "@/backend/webhook";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Update } from "grammy/types";
@@ -18,12 +19,11 @@ export async function POST(req: Request) {
   if (!env) return reply(503);
   if (!matches(req.headers.get("x-telegram-bot-api-secret-token"), env.secret))
     return reply(401);
-  if (Number(req.headers.get("content-length")) > 262144) return reply(413);
+  const raw = await readWebhook(req);
+  if (typeof raw === "number") return reply(raw);
   let update: Update;
   try {
-    const raw = await req.text();
-    if (raw.length > 262144) return reply(413);
-    update = JSON.parse(raw);
+    update = JSON.parse(raw.toString("utf8"));
     z.number().int().nonnegative().parse(update.update_id);
   } catch {
     return reply(400);

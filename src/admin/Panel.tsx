@@ -88,6 +88,8 @@ const icons = [
   Layers,
   Shield,
   Settings,
+  Send,
+  Clock,
 ];
 const iconMap = Object.fromEntries(
   Object.values(groups)
@@ -198,12 +200,22 @@ export function Panel({
   );
 }
 function Global({ allowed, section }: { allowed: string[]; section: string }) {
+  const searchable = allowed.filter(
+    (k) =>
+      ![
+        "overview",
+        "appearance",
+        "settings",
+        "automation",
+        "notifications",
+      ].includes(k),
+  );
   const [key, set] = useState(
-    allowed.includes(section) && section !== "overview"
+    searchable.includes(section)
       ? section
-      : allowed.includes("stories")
+      : searchable.includes("stories")
         ? "stories"
-        : allowed[0],
+        : searchable[0],
   );
   return (
     <form className="find" action={route(key)}>
@@ -218,13 +230,11 @@ function Global({ allowed, section }: { allowed: string[]; section: string }) {
         value={key}
         onChange={(e) => set(e.target.value)}
       >
-        {allowed
-          .filter((k) => !["overview", "appearance", "settings"].includes(k))
-          .map((k) => (
-            <option key={k} value={k}>
-              {title(k)}
-            </option>
-          ))}
+        {searchable.map((k) => (
+          <option key={k} value={k}>
+            {title(k)}
+          </option>
+        ))}
       </select>
     </form>
   );
@@ -356,7 +366,16 @@ export function Records({
         <form className="actions" action={route(s)}>
           <input
             aria-label="Filter records"
-            placeholder="Search records…"
+            placeholder={
+              s === "stories"
+                ? "Title, ID, author or narrator…"
+                : "Search records…"
+            }
+            title={
+              s === "stories"
+                ? "Use all: before your search to include all record details"
+                : undefined
+            }
             name="q"
             defaultValue={params.q}
           />
@@ -615,7 +634,9 @@ function Editor({
   const special = (
     {
       customers: ["grant", "suspend", "restore"],
-      access: ["extend", "revoke"],
+      access: r.managed
+        ? ["extend", "deadline", "schedule", "verify", "revoke", "restore"]
+        : ["extend", "revoke"],
       appearance: ["draft", "publish"],
       settings: ["draft", "publish"],
     } as Record<string, string[]>
@@ -636,6 +657,9 @@ function Editor({
         "grant",
         "restore",
         "extend",
+        "schedule",
+        "deadline",
+        "verify",
         "archived",
         "published",
       ].includes(action) &&
@@ -674,6 +698,19 @@ function Editor({
               </p>
             ))}
           </details>
+        )}
+        {s === "access" && r.managed && can && (
+          <p>
+            Extend adds days. Deadline sets the expiry, Schedule sets a
+            revocation, and Restore reactivates until the selected UTC time.
+            Verify queues a Telegram check. Revoke ends access immediately.
+          </p>
+        )}
+        {s === "customers" && can && (
+          <p>
+            Grant uses the selected plan and number of days. Only verified
+            channel mappings include Telegram delivery.
+          </p>
         )}
         {s === "customers" && (
           <Link href={"/admin/orders?q=" + r.id}>Purchase history →</Link>

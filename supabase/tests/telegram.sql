@@ -34,6 +34,9 @@ begin
  if job->>'tid' is not null or jsonb_array_length(job->'chats')<>3 then raise exception 'Unlinked delivery';end if;
  perform public.telegram_service('finish',jsonb_build_object('lease',t));
  a:=jsonb_build_object('user',u,'browser','private','hash',repeat('ab',32));
+ perform public.telegram_service('begin',a||jsonb_build_object('hash',repeat('ce',32)));
+ update sw_private.telegram_link_tokens set created_at=now()-interval '11 minutes',expires_at=now()-interval '1 minute' where user_id=u;
+ if public.telegram_service('claim_link',jsonb_build_object('tid',123456789101,'hash',repeat('ce',32)))->>'ok'<>'false' then raise exception 'Expired challenge accepted';end if;
  perform public.telegram_service('begin',a);
  b:=jsonb_build_object('tid',123456789101,'name','Fixture','hash',repeat('ab',32));
  if public.telegram_service('claim_link',b)->>'ok' is distinct from 'true' or public.telegram_service('claim_link',b)->>'ok' is distinct from 'false' then raise exception 'Token consumption';end if;
@@ -43,6 +46,8 @@ begin
  begin perform public.telegram_service('confirm',a||'{"browser":"wrong"}');raise exception 'Wrong session';exception when insufficient_privilege then null;end;
  perform public.telegram_service('confirm',a);
  begin perform public.telegram_service('confirm',a);raise exception 'Replay';exception when insufficient_privilege then null;end;
+ perform public.telegram_service('begin',jsonb_build_object('user',v,'browser','second','hash',repeat('fc',32)));
+ if public.telegram_service('claim_link',b||jsonb_build_object('hash',repeat('fc',32)))->>'ok' is distinct from 'false' then raise exception 'Duplicate linking';end if;
  if jsonb_array_length(public.telegram_service('links',a)->'items')<>3 or jsonb_array_length(public.telegram_service('stories',b||'{"filter":"expiry","offset":0}')->'items')<>1 then raise exception 'My access';end if;
  t:=gen_random_uuid();
  job:=public.telegram_service('work',jsonb_build_object('lease',t));
@@ -64,8 +69,13 @@ begin
  end loop;
  perform public.telegram_service('finish',jsonb_build_object('lease',t));
  if (select fulfillment_status from public.orders where id=oid)<>'fulfilled' or not public.channel_access(u,chan) then raise exception 'Delivery incomplete';end if;
+ d:=d||jsonb_build_object('hash',repeat('a8',32));
+ perform public.telegram_service('issue',d);
  update public.entitlements set starts_at=now()-interval '32 days',expires_at=now()-interval '2 days' where id=e;
  if public.telegram_service('inspect',d)->>'authorized' is distinct from 'false' then raise exception 'Expired membership';end if;
+ if public.telegram_service('authorize',d)?'eid' then raise exception 'Expired link reuse';end if;
+ perform public.lifecycle_worker('tick','{}');
+ if not exists(select from sw_private.telegram_invites where invite_digest=decode(d->>'hash','hex') and invalidated_at is not null) then raise exception 'Stale invite';end if;
  perform public.telegram_service('unlink',a);
  if public.channel_access(u,chan) then raise exception 'Disconnect access';end if;
  begin perform public.telegram_service('begin',a);raise exception 'Premature relink';exception when insufficient_privilege then null;end;

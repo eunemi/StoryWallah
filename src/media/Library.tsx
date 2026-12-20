@@ -160,7 +160,11 @@ export function AssetGrid({
     <div className="asset-grid">
       {rows.slice(0, 20).map((r) => (
         <article key={String(r.id)}>
-          <button onClick={() => open(r)} className="asset-preview">
+          <button
+            onClick={() => open(r)}
+            className="asset-preview"
+            aria-label={`Preview ${r.name || r.alt || r.path}`}
+          >
             <FilePreview
               small
               path={String(r.path)}

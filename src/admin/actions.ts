@@ -19,6 +19,22 @@ export async function save(
   for (const k of fields[section].split(" ")) {
     if (!(k in input) || (k === "channels" && role === "finance")) continue;
     const raw = String(input[k] ?? "").trim();
+    if (["social", "telegram"].includes(k) && raw) {
+      try {
+        const url = new URL(raw);
+        if (
+          url.protocol !== "https:" ||
+          url.username ||
+          url.password ||
+          raw.length > 2048
+        )
+          throw Error();
+      } catch {
+        return {
+          error: "Enter a valid HTTPS link without embedded account details.",
+        };
+      }
+    }
     if (k === "external_url" && raw && !embed(raw))
       return {
         error:

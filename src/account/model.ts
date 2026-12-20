@@ -14,6 +14,9 @@ export type Profile = {
   access_reminders: boolean;
 };
 export type Access = {
+  membership?: string;
+  revoke?: string | null;
+  renewed?: boolean;
   modern?: boolean;
   id: string;
   story_id: string;

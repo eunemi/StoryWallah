@@ -178,3 +178,18 @@
   width: 32px;
   background: var(--color-accent);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reveal {
+    animation: hero-enter 0.3s ease-out both;
+  }
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+.hero h1,
+.hero p {
+  overflow-wrap: anywhere;
+}

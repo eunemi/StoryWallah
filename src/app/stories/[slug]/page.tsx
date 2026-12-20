@@ -1,3 +1,4 @@
+import { site } from "@/auth/config";
 import { notFound } from "next/navigation";
 import { StoryDetails } from "@/components/StoryDetails";
 import { storyPath } from "@/domain/catalog";
@@ -40,5 +41,28 @@ export default async function Details({ params, searchParams }: Props) {
 
   const similar = await related(story);
   const selected = (await searchParams).plan;
-  return <StoryDetails {...{ story, similar, selected }} />;
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWorkSeries",
+    name: story.title,
+    description: story.description,
+    inLanguage: story.language,
+    genre: story.genre,
+    url: new URL(storyPath(story), site).href,
+    image: new URL(story.media.cover, site).href,
+    ...(story.author
+      ? { author: { "@type": "Person", name: story.author } }
+      : {}),
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
+        }}
+      />
+      <StoryDetails {...{ story, similar, selected }} />
+    </>
+  );
 }

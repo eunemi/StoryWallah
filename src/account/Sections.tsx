@@ -1,3 +1,4 @@
+import { Countdown } from "./Countdown";
 import { CartButton } from "@/cart/Controls";
 import { requestTime } from "@/account/data";
 import Image from "next/image";
@@ -32,13 +33,16 @@ const labels = {
   revoked: "Revoked",
   pending_fulfillment: "Pending fulfillment",
 };
-function remaining(row: Access, now: number) {
-  if (status(row, now) !== "active" || !row.expires_at) return "—";
-  const minutes = Math.ceil((Date.parse(row.expires_at) - now) / 60000);
-  if (minutes <= 60) return minutes + " min";
-  if (minutes <= 1440) return Math.ceil(minutes / 60) + " hr";
-  return Math.ceil(minutes / 1440) + " days";
-}
+export const exactDate = (raw: string) =>
+  new Date(raw).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "UTC",
+  }) + " UTC";
 export async function LibraryRows({ rows }: { rows: Access[] }) {
   const now = requestTime();
   if (!rows.length)
@@ -84,7 +88,7 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
         <dl className="facts">
           <div>
             <dt>Purchased</dt>
-            <dd>{date(row.purchased_at)}</dd>
+            <dd>{exactDate(row.purchased_at)}</dd>
           </div>
           <div>
             <dt>Expires</dt>
@@ -92,18 +96,41 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
               {row.lifetime
                 ? "Lifetime"
                 : row.expires_at
-                  ? date(row.expires_at)
+                  ? exactDate(row.expires_at)
                   : "Pending"}
             </dd>
           </div>
           <div>
             <dt>{state === "scheduled" ? "Starts" : "Time left"}</dt>
             <dd>
-              {state === "scheduled" && row.starts_at
-                ? date(row.starts_at)
-                : remaining(row, now)}
+              {state === "scheduled" && row.starts_at ? (
+                exactDate(row.starts_at)
+              ) : state === "active" && (row.expires_at || row.revoke) ? (
+                <Countdown
+                  now={now}
+                  start={Date.parse(row.starts_at || row.purchased_at)}
+                  end={Math.min(
+                    row.revoke ? Date.parse(row.revoke) : Infinity,
+                    row.expires_at ? Date.parse(row.expires_at) : Infinity,
+                  )}
+                />
+              ) : (
+                "—"
+              )}
             </dd>
           </div>
+          {row.membership && (
+            <div>
+              <dt>Telegram</dt>
+              <dd>{row.membership}</dd>
+            </div>
+          )}
+          {row.revoke && (
+            <div>
+              <dt>Scheduled revocation</dt>
+              <dd>{exactDate(row.revoke)}</dd>
+            </div>
+          )}
         </dl>
         <div className="flex flex-wrap gap-3">
           <Link className="btn outline-btn" href="/account/telegram#channels">
@@ -111,6 +138,8 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
           </Link>
           {story &&
             !row.lifetime &&
+            !row.renewed &&
+            !row.revoke &&
             ["active", "expired"].includes(state) &&
             row.modern && (
               <CartButton
@@ -119,7 +148,20 @@ export async function LibraryRows({ rows }: { rows: Access[] }) {
               />
             )}
         </div>
-        <p>Review renewal prices and durations in the cart.</p>
+        {row.renewed ? (
+          <p className="state">
+            Renewal on file · See all plans for the new access period.
+          </p>
+        ) : (
+          row.modern &&
+          !row.lifetime &&
+          ["active", "expired"].includes(state) &&
+          !row.revoke && (
+            <p>
+              Review episode ranges, renewal prices and discounts in the cart.
+            </p>
+          )
+        )}
       </article>
     );
   });

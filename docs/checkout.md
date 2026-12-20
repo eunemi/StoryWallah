@@ -1,6 +1,6 @@
 # Shopping and checkout
 
-Apply [all migrations](backend.md) in order through `202612240001_telegram.sql`. Set SITE_URL, AUTH_SECRET, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as described in the [setup guide](../README.md#enable-supabase). Keep SUPABASE_SERVICE_ROLE_KEY on the server. The server verifies the session and calls the restricted cart_service function. Never expose sw_private through the Data API. Disable the demo catalog in production. The offline sample cart only previews selections.
+Apply [all migrations](backend.md) in order through `202612260001_readiness.sql`. Set SITE_URL, AUTH_SECRET, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as described in the [setup guide](../README.md#enable-supabase). Keep SUPABASE_SERVICE_ROLE_KEY on the server. The server verifies the session and calls the restricted cart_service function. Never expose sw_private through the Data API. Disable the demo catalog in production. The offline sample cart only previews selections.
 
 At the trusted reverse proxy, discard incoming X-Real-IP and set it to the actual client address. Guest mutation limits use a keyed hash of this value. Missing addresses share one bucket. Signed-in limits use the customer ID. The database limits order submissions to six and other mutations to sixty per minute per actor. Also rate-limit reads at the edge.
 
@@ -34,3 +34,5 @@ values ('TEST7','INR',1000,true), ('FREE7','INR',10000,true);
 ```
 
 Set SUPABASE_URL to the local HTTP origin with port and SW_CART_STATE to an absolute path to a private Playwright storage-state JSON file containing that account's session cookies for the test site. Keep it outside the repository. Leave gateway keys unset for this pending-order test. The test merges a guest cart and writes cancelled and free orders. Reset the fixture between runs.
+
+See the [lifecycle guide](lifecycle.md) for renewal timing, upgrade eligibility, disputes, automatic payment checks and removal verification.

@@ -63,7 +63,11 @@ begin
  q:=public.cart_service(u,null,'renew',jsonb_build_object('renewal',a),'ip')->'quote';
  if public.cart_service(u,null,'coupon',jsonb_build_object('revision',q->>'revision','code','FIRST'),'ip')->>'rejected' is distinct from 'true' then raise exception 'First purchase reused';end if;
  c:=(public.cart_service(u,null,'place',jsonb_build_object('revision',q->>'revision','review',q->>'review','accepted',true),'ip')->>'order')::uuid;
+ insert into public.telegram_accounts(user_id,telegram_user_id) values(u,9876543210);
+ if public.lifecycle_worker('may_remove',jsonb_build_object('tid',9876543210,'chat',(select chat_id from sw_private.telegram_channels where story_id='emperor' limit 1)))<>'true' then raise exception 'Expired access retained';end if;
  perform public.record_capture(c,'test','expired7','reactivate7',13000,'INR');
+ if public.lifecycle_worker('may_remove',jsonb_build_object('tid',9876543210,'chat',(select chat_id from sw_private.telegram_channels where story_id='emperor' limit 1)))<>'false' then raise exception 'Renewal did not stop removal';end if;
+ if (select count(*) from sw_private.notification_jobs where kind='restored' and medium='website')<>1 then raise exception 'Restoration notice';end if;
  if not exists(select from public.entitlements e join public.order_items i on i.id=e.item_id where i.order_id=c and e.starts_at=now() and e.status='active') then raise exception 'Expired renewal';end if;
  update public.access_plans set selling_minor=0 where id='garud-month';
  q:=public.cart_service(v,null,'add','{"entry":{"kind":"plan","id":"garud-month"}}','ip')->'quote';

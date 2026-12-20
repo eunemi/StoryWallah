@@ -48,6 +48,7 @@ export function dbCheck(error: { code?: string } | null, operation: string) {
   );
 }
 type PublicQuery =
+  | "indexable_stories"
   | "shop_offers"
   | "catalog_version"
   | "catalog_facets"
@@ -56,6 +57,8 @@ type PublicQuery =
   | "catalog_bundles"
   | "related_stories";
 type Internal =
+  | "service_health"
+  | "lifecycle_worker"
   | "telegram_service"
   | "gateway_service"
   | "cart_service"

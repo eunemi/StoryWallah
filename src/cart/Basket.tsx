@@ -271,7 +271,8 @@ export function Basket({
                         >
                           {l.options.map((o) => (
                             <option key={o.id} value={o.id}>
-                              {o.name} · {lengthLabel(o)} · {cash(o.price)}
+                              {o.name} · Episodes {o.first}–{o.last} ·{" "}
+                              {lengthLabel(o)} · {cash(o.price)}
                             </option>
                           ))}
                         </select>

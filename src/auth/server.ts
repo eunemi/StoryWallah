@@ -32,6 +32,9 @@ export const session = cache(async () => {
   } = await client.auth.getUser();
   if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous)
     return null;
+  const enabled = await client.rpc("account_enabled");
+  dbCheck(enabled.error, "account status");
+  if (enabled.data !== true) return null;
   return { client, id: user.id, email: user.email };
 });
 

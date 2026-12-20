@@ -40,14 +40,22 @@ export async function list(section: string, params: Query = {}) {
   const { client, role } = await guard(
     section === "bestsellers" ? "analytics" : section,
   );
-  const { data, error } = await client.rpc("admin_list", {
-    section,
-    q: String(params.q ?? "").slice(0, 120),
-    page_no: Math.min(100000, Math.max(1, parseInt(params.page ?? "1") || 1)),
-    filter_value: String(params.status ?? ""),
-    since: params.from || null,
-    until_day: params.to || null,
-  });
+  const search = String(params.q ?? "").trim();
+  const quick = section === "stories" && !search.startsWith("all:");
+  const { data, error } = await client.rpc(
+    quick ? "admin_story_page" : "admin_list",
+    {
+      ...(quick ? {} : { section }),
+      q: (section === "stories" ? search.replace(/^all:/, "") : search).slice(
+        0,
+        120,
+      ),
+      page_no: Math.min(100000, Math.max(1, parseInt(params.page ?? "1") || 1)),
+      filter_value: String(params.status ?? ""),
+      since: params.from || null,
+      until_day: params.to || null,
+    },
+  );
   dbCheck(error, "admin list");
   const result = rows.parse(data);
   if (role === "finance") for (const row of result) delete row.channels;

@@ -47,7 +47,13 @@ export function createClient(cookies: CookieMethodsServer) {
     cookies,
     cookieOptions,
     global: {
-      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      fetch: (input, init) =>
+        fetch(input, {
+          ...init,
+          cache: "no-store",
+          redirect: "error",
+          signal: init?.signal ?? AbortSignal.timeout(15000),
+        }),
     },
   });
 }

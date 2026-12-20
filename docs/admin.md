@@ -27,12 +27,14 @@ The [server](../src/admin/server.ts) checks each requested section. The [databas
 
 ## Operations
 
+Story searches match title, ID, slug, author and narrator. Prefix a query with `all:` to search the expanded record including media details. Customers can submit ten support requests per hour. Use Tickets to reply and record a reason. The customer can read replies in Account → Customer support.
+
 - Save stories as drafts, preview, then publish. A future UTC publish time delays storefront visibility. Archive hides the listing. Restore by saving a draft or publishing again. Disable categories to hide them and retain story links. Position controls ordering.
 - Follow the [media guide](storage.md) for private uploads, reuse, replacement, storage limits and cleanup. Use the linked-record picker to attach existing media.
 - Story CSV imports accept 1–100 rows up to 1 MB. Use exported column names. Matching IDs update records. Rows save independently, so check completed rows before retrying. Each filtered export returns at most 1,000 records. Narrow large exports with filters. Treat downloaded customer data as confidential.
 - Enter money in minor units and percentages in basis points. A ₹130 selling price is 13000 and 15% is 1500. Plan changes apply to future orders. Membership offers are fixed collections of 2–30 story plans with individual durations. There is no automatic billing. Use the genre or all-access selector to assemble a fixed list of matching plans. Check inclusions before saving. Use scheduled plans for limited prices. A zero selling price makes the plan free. [Coupons](checkout.md) reserve usage when an order is created.
 - Appearance and Settings share one draft. Publishing replaces the public design and clears the draft. Homepage section edits and story rankings take effect separately. Preview cards show selected content and local artwork.
-- Use the [Telegram setup guide](telegram.md) to verify private channels and attach them to plans. Revocations, expiry and account suspension trigger membership checks. Manual gifts are library records only. Open Payments → Details for the provider references, verification source, refund status and reconciliation actions. Owners, administrators and finance managers can request refunds using the [payment runbook](../README.md#razorpay-website-checkout). CSV exports include up to 1,000 matching records. Narrow date ranges for larger exports.
+- Use the [Telegram setup guide](telegram.md) to verify private channels and attach them to plans. Revocations, expiry and account suspension trigger membership checks. New gifts with complete verified channel mappings include delivery. See the [lifecycle guide](lifecycle.md) for access controls, automation alerts, reminders, announcement tests and retries. Open Payments → Details for the provider references, verification source, refund status and reconciliation actions. Owners, administrators and finance managers can request refunds using the [payment runbook](../README.md#razorpay-website-checkout). CSV exports include up to 1,000 matching records. Narrow date ranges for larger exports.
 
 ## Report definitions
 

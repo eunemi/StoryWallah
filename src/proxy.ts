@@ -1,7 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { configured, createClient } from "@/auth/config";
+import { configured, createClient, site } from "@/auth/config";
 
 export async function proxy(request: NextRequest) {
+  // Only browser routes are matched. Provider and worker endpoints authenticate separately.
+  if (
+    configured &&
+    request.method === "POST" &&
+    request.headers.get("origin") !== site
+  )
+    return new NextResponse(null, {
+      status: 403,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   let response = NextResponse.next({ request });
   const account = request.nextUrl.pathname.startsWith("/account");
   let verified = false;
@@ -49,6 +59,7 @@ export const config = {
   matcher: [
     "/",
     "/stories/:path*",
+    "/offers",
     "/cart",
     "/checkout",
     "/orders/:path*",

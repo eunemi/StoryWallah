@@ -5,6 +5,7 @@ export const groups: Record<string, string[]> = {
   Commerce: ["customers", "access", "orders", "payments", "offers", "bundles"],
   Operations: ["telegram", "members", "jobs", "tickets"],
   Website: ["appearance", "sections", "staff", "settings"],
+  Automation: ["notifications", "automation"],
 };
 export const pages = Object.values(groups).flat();
 export const permissions: Record<string, string[]> = {
@@ -17,6 +18,7 @@ export const permissions: Record<string, string[]> = {
 };
 export const labels: Record<string, string> = {
   overview: "Overview",
+  effective_at: "Effective date and time (UTC)",
   members: "Memberships",
   access: "Customer access",
   jobs: "Fulfillment jobs",
@@ -115,7 +117,7 @@ export const fields: Record<string, string> = {
     "title offer_type plans currency selling_minor starts_at ends_at active",
   sections: "title position size active",
   customers: "plan_id days reason",
-  access: "days reason",
+  access: "days effective_at reason",
   tickets: "status response reason",
   staff: "role reason",
   appearance: design,
@@ -168,7 +170,7 @@ export const caption: Record<string, string> = {
   per_customer: "Limit per customer",
 };
 export const toggles = ["active", "first_purchase", "featured", "maintenance"];
-export const dates = ["publish_at", "starts_at", "ends_at"];
+export const dates = ["effective_at", "publish_at", "starts_at", "ends_at"];
 export const numeric =
   "episodes first_episode last_episode featured_rank trending_rank position selling_minor original_minor renewal_minor duration_count window_hours size percent_bps fixed_minor minimum_minor cap_minor per_customer max_uses days".split(
     " ",

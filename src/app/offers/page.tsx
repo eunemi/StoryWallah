@@ -8,6 +8,22 @@ import { demoMode } from "@/auth/config";
 import { pageNumber } from "@/account/data";
 import { redirect } from "next/navigation";
 
+const title = "Story bundles and memberships | StoryWallah";
+const description =
+  "Compare story bundles, episode ranges, durations and one-time prices.";
+export const metadata = {
+  title,
+  description,
+  alternates: { canonical: "/offers" },
+  openGraph: {
+    type: "website",
+    url: "/offers",
+    title,
+    description,
+    siteName: "StoryWallah",
+    images: ["/art/empire.webp"],
+  },
+};
 const offers = z.array(
   z.object({
     id: catalogId,

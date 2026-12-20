@@ -90,14 +90,12 @@ export function reconcile(
     (sum, r) => sum + (r.status === "processed" ? r.amount : 0),
     0,
   );
-  if (
-    total > o.amount ||
+  const reserved =
     total +
-      rows.reduce(
-        (sum, r) => sum + (r.status === "pending" ? r.amount : 0),
-        0,
-      ) <
-      (p.amount_refunded ?? 0) ||
+    rows.reduce((sum, r) => sum + (r.status === "pending" ? r.amount : 0), 0);
+  if (
+    reserved > o.amount ||
+    reserved < (p.amount_refunded ?? 0) ||
     (p.status === "refunded" && total !== o.amount)
   )
     throw Error("Refunds not synchronized");

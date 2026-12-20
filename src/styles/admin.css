@@ -447,3 +447,93 @@
     display: none;
   }
 }
+.desk .automation {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.automation :is(section, .numbers) {
+  margin: 16px 0;
+}
+.automation :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 6px;
+}
+.automation label,
+.automation p,
+.automation h3 {
+  display: block;
+  margin: 12px 0;
+}
+.automation small,
+.automation p {
+  color: var(--sub);
+}
+.automation [role="alert"],
+.automation a {
+  color: var(--rose);
+}
+.automation [role="status"]:not(:empty) {
+  position: sticky;
+  top: 12px;
+  z-index: 2;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--stroke);
+}
+.automation .preview {
+  white-space: pre-wrap;
+  border-left: 3px solid var(--rose);
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.job-row {
+  border-block-start: 1px solid var(--stroke);
+  padding: 14px 0;
+}
+.job-row summary {
+  cursor: pointer;
+}
+.automation .actions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.desk [role="status"]:empty {
+  display: none;
+}
+.desk .automation .report {
+  min-width: 0;
+}
+.automation .actions label:has(input[type="checkbox"]) {
+  min-height: 40px;
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .desk .find {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .desk .find > :is(input, select) {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+  .desk .find svg {
+    display: none;
+  }
+  .desk .actions :is(button, a) {
+    min-height: 42px;
+  }
+  .desk .automation .actions {
+    gap: 10px;
+  }
+  .desk .automation .report {
+    padding: 16px;
+  }
+}

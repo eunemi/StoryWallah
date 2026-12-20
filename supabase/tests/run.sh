@@ -42,7 +42,7 @@ insert into public.customer_profiles(user_id,display_name,story_updates)
  select id,'Listener',true from auth.users limit 1;
 insert into public.saved_stories(user_id,story_id) select user_id,'emperor' from public.customer_profiles;
 SQL
-for migration in supabase/migrations/202612{19,20,21,22,23,24}*.sql; do sql -f "$migration"; done
+for migration in supabase/migrations/202612{19,20,21,22,23,24,25,26}*.sql; do sql -f "$migration"; done
 sql <<'SQL'
 do $$ begin
  if not exists(select from public.profiles join public.notification_preferences using(user_id) where story_updates)
@@ -60,6 +60,9 @@ sql -f supabase/tests/media.sql
 sql -f supabase/tests/checkout.sql
 sql -f supabase/tests/payments.sql
 sql -f supabase/tests/telegram.sql
+sql -f supabase/tests/lifecycle.sql
+sql -f supabase/tests/readiness.sql
+sql -f supabase/tests/catalog_scale.sql
 echo "Migration, policy, pricing, channel and entitlement tests passed."
 
 # The following simulated rows must commit across separate sessions, hence the isolated cluster.

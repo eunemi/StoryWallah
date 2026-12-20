@@ -13,6 +13,7 @@ const allowed = new Set([
   "/account/library",
   "/account/orders",
   "/account/saved",
+  "/account/notifications",
   "/account/settings",
   "/account/telegram",
   "/account/support",

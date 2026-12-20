@@ -3,7 +3,7 @@
 ## Set up a private test deployment
 
 1. Open the verified [BotFather](https://t.me/BotFather), send `/newbot`, choose a display name and an available username ending in `bot`. Save the token in your deployment secret manager. Configure the bot picture, description and support details. Leave group privacy enabled. Use separate bots, channels and Supabase projects for development and production.
-2. Follow the [Supabase setup](../README.md#enable-supabase) and apply every migration through [202612240001_telegram.sql](../supabase/migrations/202612240001_telegram.sql). Keep sw_private out of PostgREST's exposed schemas. Never deploy test fixtures from supabase/tests.
+2. Follow the [Supabase setup](../README.md#enable-supabase) and apply every migration through [202612260001_readiness.sql](../supabase/migrations/202612260001_readiness.sql). Keep sw_private out of PostgREST's exposed schemas. Never deploy test fixtures from supabase/tests.
 3. Set the following variables on the server. Keep the existing Supabase service key, publishable key and AUTH_SECRET configured. Generate each additional secret separately with `openssl rand -hex 32`. The bot username excludes @. The optional support handle includes @.
 
 ```dotenv
@@ -17,7 +17,7 @@ TELEGRAM_SUPPORT=@ExampleSupport
 
 4. For development, run the site locally and expose it through a trusted HTTPS tunnel. Set SITE_URL to the exact public origin without a trailing slash, configure Auth redirects and open the site at that origin. Keep request bodies, URLs with tokens, headers, deep links and bot responses out of proxy logs. Block oversized bodies and rate-limit requests at the edge.
 5. Run `npm run telegram:setup` with Node 22.13+ and the same environment as the server. This checks the username using getMe, registers the six private commands, sets the HTTPS webhook at `/api/webhooks/telegram` and checks its URL. Run it again after changing the origin or webhook secret. Forward the X-Telegram-Bot-Api-Secret-Token header unchanged. Telegram sends message, callback_query, chat_join_request, chat_member and my_chat_member updates. Avoid running getUpdates while the webhook is registered.
-6. Run `npm run telegram:worker` as a supervised process. It only needs SITE_URL and TELEGRAM_WORKER_SECRET. Alternatively schedule an HTTPS POST to `/api/telegram/worker` with the Authorization header set to Bearer followed by that secret every minute or more frequently. Each request drains up to 12 jobs. Payment, account and channel actions also request a short follow-up run. The periodic worker is essential for expiry, removals and recovering interrupted work. Monitor failures, scheduler uptime and queue age. Physical removal can lag behind database expiry by the polling interval, backlog and Telegram outages.
+6. Install the [lifecycle timer](lifecycle.md). The command `npm run telegram:worker` performs one bounded pass. Remove the old polling process when upgrading.
 
 ## Configure the channels
 

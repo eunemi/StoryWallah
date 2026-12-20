@@ -1,5 +1,6 @@
 import "server-only";
-import {wake} from "@/telegram/delivery"
+import { finish } from "@/automation/rpc";
+import { wake } from "@/telegram/delivery";
 import { z } from "zod";
 import { trustedRpc } from "@/backend/database";
 import { provider, CreationRejected } from "./razorpay";
@@ -37,7 +38,8 @@ export function payments() {
   async function sync(o: Purchase, source: string, expected?: string) {
     const report = await api.inspect(o, expected);
     await rpc("observe", { ...o, ...report, source }, purchase);
-    if(report.state==="captured")wake();return report;
+    if (source !== "scheduler" && report.state === "captured") wake();
+    return report;
   }
   async function start(id: string, actor: string) {
     const o = await load(id, "start", actor);
@@ -118,6 +120,22 @@ export function payments() {
         "webhook",
         data.kind === "payment.captured" ? data.pay : undefined,
       );
+      if (data.kind.startsWith("payment.dispute.")) {
+        const dispute = await api.dispute(data.reference);
+        if (
+          result.state !== "captured" ||
+          dispute.id !== data.reference ||
+          dispute.payment_id !== data.pay ||
+          !dispute.status
+        )
+          throw Error("Dispute mismatch");
+        await finish("dispute", {
+          id: dispute.id,
+          payment: data.pay,
+          status: dispute.status,
+          mode: api.config.mode,
+        });
+      }
       if (
         (data.kind === "payment.captured" ||
           data.kind === "order.paid" ||
@@ -138,5 +156,11 @@ export function payments() {
     }
     await rpc("finish", { digest: data.digest }, empty);
   }
-  return { start, check, manage, event };
+  return {
+    start,
+    check,
+    manage,
+    event,
+    reconcile: async (id: string) => sync(await load(id, "hook"), "scheduler"),
+  };
 }

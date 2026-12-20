@@ -81,6 +81,7 @@ test("Reject inconsistent refund snapshots", () => {
   for (const rows of [
     [],
     [item, item],
+    [item, { ...item, id: "rfnd_other", amount: 1, status: "pending" }],
     [{ ...item, currency: "USD" }],
     [{ ...item, amount: 100 }],
     [{ ...item, payment_id: "pay_other" }],

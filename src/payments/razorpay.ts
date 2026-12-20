@@ -127,6 +127,7 @@ export function provider() {
     return { id: data.receipt, gateway: id };
   }
   return {
+    dispute: (id: string) => bounded(sdk.disputes.fetch(id)),
     locate: (o: Purchase) => bounded(locate(o)),
     inspect: (o: Purchase, id?: string) => bounded(inspect(o, id)),
     sendRefund,
