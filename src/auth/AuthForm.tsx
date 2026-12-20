@@ -99,8 +99,8 @@ export function AuthForm({
       )}
       {!ready && (
         <p className="form-notice" role="status">
-          Supabase isn’t configured. Authentication is unavailable in this
-          environment.
+          Sign-in is unavailable in this environment. Please try again when
+          account access is enabled.
         </p>
       )}
       {reset && !recover ? (

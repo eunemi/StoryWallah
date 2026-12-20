@@ -42,12 +42,12 @@ const env = {
   PATH: process.env.PATH,
   HOME: process.env.HOME,
   LANG: "C.UTF-8",
-  PGPORT: "57451",
+  PGPORT: "27451",
   PGUSER: "postgres",
   PGDATABASE: "postgres",
   PGHOST: tmp,
   SITE_URL: "http://127.0.0.1:3210",
-  SUPABASE_URL: "http://127.0.0.1:57452",
+  SUPABASE_URL: "http://127.0.0.1:27452",
   SUPABASE_SERVICE_ROLE_KEY: service,
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + random(),
   AUTH_SECRET: random(),
@@ -62,7 +62,7 @@ const env = {
     : {}),
 };
 const uri =
-  "postgres://postgres:" + dbpass + "@127.0.0.1:57451/postgres?sslmode=disable";
+  "postgres://postgres:" + dbpass + "@127.0.0.1:27451/postgres?sslmode=disable";
 const loop = "127.0.0.1",
   prefix = "sw-test-" + process.pid;
 const run = (cmd, args, input) =>
@@ -131,9 +131,9 @@ const smtp = net.createServer((client) => {
 const gateway = http.createServer((req, res) => {
   const name = req.url.split("/")[1],
     port = new Map([
-      ["auth", 57453],
-      ["rest", 57454],
-      ["storage", 57456],
+      ["auth", 27453],
+      ["rest", 27454],
+      ["storage", 27456],
     ]).get(name);
   if (!port || !req.url.startsWith("/" + name + "/v1/"))
     return res.writeHead(404).end();
@@ -197,7 +197,7 @@ async function execute(args) {
 }
 let step = "port check";
 try {
-  for (const port of [3210, 57451, 57452, 57453, 57454, 57455, 57456]) {
+  for (const port of [3210, 27451, 27452, 27453, 27454, 27455, 27456]) {
     step = "loopback port check " + port;
     const probe = net.createServer();
     await listen(probe, port);
@@ -221,7 +221,7 @@ try {
     "-D",
     db,
     "-o",
-    "-h 127.0.0.1 -k " + tmp + " -p 57451",
+    "-h 127.0.0.1 -k " + tmp + " -p 27451",
     "-l",
     tmp + "/pglog",
     "start",
@@ -237,11 +237,11 @@ try {
  alter default privileges in schema public grant execute on functions to anon,authenticated,service_role;
  alter role postgres set search_path=public,storage,extensions;`);
   step = "start local Auth and Storage";
-  await listen(smtp, 57455);
-  await listen(gateway, 57452);
+  await listen(smtp, 27455);
+  await listen(gateway, 27452);
   container("auth", "supabase/gotrue:v2.199.0", {
     GOTRUE_API_HOST: loop,
-    GOTRUE_API_PORT: 57453,
+    GOTRUE_API_PORT: 27453,
     API_EXTERNAL_URL: env.SUPABASE_URL + "/auth/v1",
     GOTRUE_SITE_URL: env.SITE_URL,
     GOTRUE_URI_ALLOW_LIST: env.SITE_URL + "/**",
@@ -253,7 +253,7 @@ try {
     GOTRUE_JWT_DEFAULT_GROUP_NAME: "authenticated",
     GOTRUE_EXTERNAL_EMAIL_ENABLED: true,
     GOTRUE_SMTP_HOST: loop,
-    GOTRUE_SMTP_PORT: 57455,
+    GOTRUE_SMTP_PORT: 27455,
     GOTRUE_SMTP_ADMIN_EMAIL: "test@local.test",
     GOTRUE_SMTP_MAX_FREQUENCY: "1s",
     GOTRUE_MAILER_URLPATHS_CONFIRMATION: "/auth/v1/verify",
@@ -263,7 +263,7 @@ try {
   container("storage", "supabase/storage-api:v1.37.8", {
     ANON_KEY: anon,
     SERVICE_KEY: service,
-    POSTGREST_URL: "http://127.0.0.1:57454",
+    POSTGREST_URL: "http://127.0.0.1:27454",
     PGRST_JWT_SECRET: secret,
     AUTH_JWT_SECRET: secret,
     DATABASE_URL: uri,
@@ -273,7 +273,7 @@ try {
     STORAGE_BACKEND: "file",
     FILE_STORAGE_BACKEND_PATH: "/tmp/uploads",
     FILE_SIZE_LIMIT: 100000000,
-    PORT: 57456,
+    PORT: 27456,
     HOST: loop,
     IS_MULTITENANT: false,
   });
@@ -301,7 +301,7 @@ try {
     PGRST_DB_ANON_ROLE: "anon",
     PGRST_JWT_SECRET: secret,
     PGRST_SERVER_HOST: loop,
-    PGRST_SERVER_PORT: 57454,
+    PGRST_SERVER_PORT: 27454,
     PGRST_DB_SCHEMAS: "public",
     PGRST_DB_MAX_ROWS: 1000,
   });

@@ -66,6 +66,8 @@ test("Checkout requires an authenticated session", async ({ page }) => {
 test("Local guest merge, pending order, cancellation and zero-price fulfillment", async ({
   page,
 }) => {
+  test.setTimeout(90000);
+  page.setDefaultTimeout(15000);
   const state = process.env.SW_CART_STATE;
   test.skip(
     !state ||
@@ -78,11 +80,24 @@ test("Local guest merge, pending order, cancellation and zero-price fulfillment"
   await page
     .context()
     .addCookies(JSON.parse(readFileSync(state!, "utf8")).cookies);
+  // Wait for the merge action to release the guest cookie before editing the quote.
+  await expect
+    .poll(async () =>
+      (await page.context().cookies()).some((c) => c.name === "sw-cart"),
+    )
+    .toBe(true);
   await page.goto("/checkout");
+  await expect
+    .poll(
+      async () =>
+        (await page.context().cookies()).some((c) => c.name === "sw-cart"),
+      { timeout: 12000 },
+    )
+    .toBe(false);
   await expect(page.locator(".cart-final")).toContainText("₹130");
   await fits(page);
-  await page.getByLabel("Coupon code").fill("TEST7");
-  await page.getByText("Apply", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Coupon code" }).fill("TEST7");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.locator(".cart-final")).toContainText("₹117");
   await page.reload();
   await expect(page.locator(".cart-final")).toContainText("₹117");
@@ -104,8 +119,8 @@ test("Local guest merge, pending order, cancellation and zero-price fulfillment"
   await add(page, "garud-warrior");
   await page.getByText("Proceed to checkout").click();
   await expect(page).toHaveURL("/checkout");
-  await page.getByLabel("Coupon code").fill("FREE7");
-  await page.getByText("Apply", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Coupon code" }).fill("FREE7");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.locator(".cart-final")).toContainText("₹0");
   await page.getByRole("checkbox").check();
   await page.getByText("Confirm free order").click();

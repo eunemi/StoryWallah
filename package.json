@@ -18,7 +18,8 @@
     "test:stack": "node scripts/local-stack.mjs",
     "check:runtime": "node --env-file-if-exists=.env.local scripts/check-config.mjs --runtime",
     "test:config": "node --test scripts/config.test.mjs",
-    "monitor": "node --env-file-if-exists=.env.local scripts/probe.mjs"
+    "monitor": "node --env-file-if-exists=.env.local scripts/probe.mjs",
+    "test:preview": "node scripts/smoke.mjs"
   },
   "private": true,
   "dependencies": {
