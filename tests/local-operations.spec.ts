@@ -80,7 +80,8 @@ test("Local admin test notification reaches the intended inbox", async ({
   request,
 }) => {
   test.skip(
-    !process.env.TELEGRAM_WORKER_SECRET ||
+    !process.env.HEALTH_CHECK_SECRET ||
+      !process.env.TELEGRAM_WORKER_SECRET ||
       !!process.env.TELEGRAM_BOT_TOKEN ||
       !!process.env.RESEND_API_KEY ||
       !!process.env.RAZORPAY_KEY_ID,
@@ -99,7 +100,14 @@ test("Local admin test notification reaches the intended inbox", async ({
   expect(
     (await request.post("/api/telegram/worker", { headers })).status(),
   ).toBe(200);
-  expect((await request.get("/api/health", { headers })).status()).toBe(204);
+  expect((await request.get("/api/health", { headers })).status()).toBe(401);
+  const probe = { authorization: "Bearer " + process.env.HEALTH_CHECK_SECRET };
+  expect((await request.get("/api/health", { headers: probe })).status()).toBe(
+    204,
+  );
+  expect(
+    (await request.post("/api/telegram/worker", { headers: probe })).status(),
+  ).toBe(401);
   await page.goto("/account/notifications");
   await expect(page.getByText("Test announcement").first()).toBeVisible();
   await page.getByText("Mark as read").first().click();
@@ -155,4 +163,22 @@ test("Local staff publish a draft, see it publicly and archive it", async ({
   ).toBeVisible();
   await manage("Archive");
   expect((await page.request.get("/stories/" + slug)).status()).toBe(404);
+});
+
+test("Local staff publish plain text without exposing markup", async ({
+  page,
+}) => {
+  await login(page, staff!);
+  await page.goto("/admin/settings?policy=contact");
+  const editor = page.locator("#policies:visible");
+  const text =
+    "Submit a support request through your account. <em>Test content</em>";
+  await editor.locator("textarea").fill(text);
+  await editor.getByRole("checkbox").check();
+  await editor.getByRole("button", { name: "Publish page" }).click();
+  await expect(editor.getByRole("status")).toHaveText("Page published.");
+  await page.context().clearCookies();
+  await page.goto("/policies/contact");
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+  await expect(page.locator("main em")).toHaveCount(0);
 });

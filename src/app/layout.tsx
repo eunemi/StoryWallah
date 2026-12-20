@@ -1,3 +1,4 @@
+import { site, readOnlyPreview } from "@/auth/config";
 import { cookies } from "next/headers";
 import { MergeCart } from "@/cart/Controls";
 import { guestKey } from "@/cart/service";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const config = await design();
   return {
     icons: config.favicon ? { icon: config.favicon } : undefined,
-    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(site),
     title: "StoryWallah — Discover Audio Stories",
     description:
       "Explore fantasy epics, haunted mansions and timeless romances. Discover audio series and listen to free story previews on StoryWallah.",
@@ -30,6 +31,14 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
+        {readOnlyPreview && (
+          <div
+            role="status"
+            className="bg-amber-100 text-zinc-900 text-center py-2 px-4 text-sm"
+          >
+            Catalog preview · Sign-in, purchases and delivery are off.
+          </div>
+        )}
         {(await session()) && (await cookies()).has(guestKey) && <MergeCart />}
         <ViewerProvider account={(await session()) ? { ids: [] } : null}>
           <Playback>

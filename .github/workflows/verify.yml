@@ -1,0 +1,49 @@
+name: Verify StoryWallah
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Scan history for credentials
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.24.3
+          "$(go env GOPATH)/bin/gitleaks" git --redact --log-opts="--all" .
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run test:config
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Prepare disposable database and browser
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16 postgresql-contrib
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          npx playwright install --with-deps chromium
+      - run: npm run test:db
+      - run: npm test -- --workers=2
+      - name: Verify local services and restore
+        run: |
+          docker pull supabase/gotrue:v2.199.0
+          docker pull supabase/storage-api:v1.37.8
+          docker pull postgrest/postgrest:v14.18
+          npm run test:stack

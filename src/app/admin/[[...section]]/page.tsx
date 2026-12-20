@@ -1,3 +1,6 @@
+import { Policies } from "@/admin/Policies";
+import { publishedPolicy } from "@/admin/policy";
+import { isPolicy } from "@/domain/policies";
 import { Automation, type Snapshot } from "@/admin/Automation";
 import { dbCheck } from "@/backend/database";
 import Link from "next/link";
@@ -33,6 +36,7 @@ export default async function Page({
   const s = section[0] ?? "overview";
   const { role, client } = await guard(s);
   const query = await searchParams;
+  const slug = isPolicy(query.policy) ? query.policy : "terms";
   if (s === "automation" || s === "notifications") {
     const page = Math.max(1, Math.min(3334, parseInt(query.page || "") || 1));
     const state = query.status === "failed" ? "failed" : "";
@@ -208,6 +212,9 @@ export default async function Page({
             channels={channels.map((c) => String(c.id))}
           />
         </>
+      )}
+      {s === "settings" && (
+        <Policies key={slug} slug={slug} body={await publishedPolicy(slug)} />
       )}
     </Panel>
   );

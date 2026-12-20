@@ -27,6 +27,7 @@ export async function guard(section: string) {
   return user;
 }
 export type Query = {
+  policy?: string;
   q?: string;
   page?: string;
   status?: string;

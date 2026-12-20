@@ -8,13 +8,7 @@ import { ShoppingBag, LibraryBig, Menu, Search, UserRound } from "lucide-react";
 import { Dialog } from "./Dialogs";
 import { Library } from "./LibraryDialog";
 import { useViewer } from "@/account/Viewer";
-const info = {
-  "Privacy Policy": "The privacy policy hasn’t been published yet.",
-  "Terms and Conditions": "Terms and conditions haven’t been published yet.",
-  "Refund Policy":
-    "Pending orders can be cancelled before starting payment. Free orders have no amount to refund. Full refunds revoke access for that order. Partial refunds retain access. Contact support for billing questions.",
-};
-type Info = keyof typeof info;
+import { policies, policyKeys } from "@/domain/policies";
 function Brand({ logo }: { logo?: string }) {
   return (
     <Link href="/" className="brand">
@@ -39,7 +33,7 @@ export function Shell({
 }) {
   const pathname = usePathname();
   const { signedIn } = useViewer();
-  const [panel, setPanel] = useState<Info | "menu" | "library" | null>(null);
+  const [panel, setPanel] = useState<"menu" | "library" | null>(null);
   if (pathname === "/admin" || pathname.startsWith("/admin/"))
     return <>{children}</>;
   if (site.maintenance && (pathname === "/" || pathname.startsWith("/stories")))
@@ -50,7 +44,7 @@ export function Shell({
       </main>
     );
   const close = () => setPanel(null);
-  const inform = (title: Info) => setPanel(title);
+
   const links = (
     <>
       <Link
@@ -169,16 +163,10 @@ export function Shell({
           </div>
           <div>
             <h2>Legal</h2>
-            {(
-              [
-                "Privacy Policy",
-                "Terms and Conditions",
-                "Refund Policy",
-              ] as const
-            ).map((t) => (
-              <button key={t} onClick={() => inform(t)}>
-                {t}
-              </button>
+            {policyKeys.map((k) => (
+              <Link key={k} href={"/policies/" + k}>
+                {policies[k][0]}
+              </Link>
             ))}
           </div>
         </div>
@@ -189,11 +177,6 @@ export function Shell({
             {links}
             {signIn}
           </nav>
-        </Dialog>
-      )}
-      {panel && panel !== "menu" && panel !== "library" && (
-        <Dialog title={panel} close={close}>
-          <p className="text-zinc-300">{info[panel]}</p>
         </Dialog>
       )}
       {panel === "library" && <Library close={close} />}

@@ -1,3 +1,7 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
+import { trustedRpc } from "@/backend/database";
+import { z } from "zod";
 import { NextResponse, type NextRequest } from "next/server";
 import { configured, createClient, site } from "@/auth/config";
 
@@ -12,6 +16,39 @@ export async function proxy(request: NextRequest) {
       status: 403,
       headers: { "Cache-Control": "private, no-store" },
     });
+  if (
+    configured &&
+    process.env.VERCEL === "1" &&
+    (request.method === "POST" || request.nextUrl.pathname.startsWith("/api/"))
+  ) {
+    const ip = (
+      request.headers.get("x-vercel-forwarded-for") ||
+      request.headers.get("x-forwarded-for") ||
+      ""
+    )
+      .split(",")[0]
+      .trim();
+    const bucket = request.nextUrl.pathname.startsWith("/api/")
+      ? "api"
+      : /^\/(login|register|forgot-password|reset-password)$/.test(
+            request.nextUrl.pathname,
+          )
+        ? "auth"
+        : "actions";
+    const fingerprint = createHmac("sha256", process.env.AUTH_SECRET!)
+      .update("rate:" + (isIP(ip) ? ip : "unknown"))
+      .digest("hex");
+    const allowed = await trustedRpc(
+      "api_budget",
+      { bucket, fingerprint },
+      z.boolean(),
+    ).catch(() => null);
+    if (!allowed)
+      return new NextResponse(null, {
+        status: allowed === null ? 503 : 429,
+        headers: { "Retry-After": "60", "Cache-Control": "private, no-store" },
+      });
+  }
   let response = NextResponse.next({ request });
   const account = request.nextUrl.pathname.startsWith("/account");
   let verified = false;
@@ -59,6 +96,9 @@ export const config = {
   matcher: [
     "/",
     "/stories/:path*",
+    "/policies/:path*",
+    "/api/media",
+    "/api/library",
     "/offers",
     "/cart",
     "/checkout",

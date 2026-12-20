@@ -42,7 +42,7 @@ insert into public.customer_profiles(user_id,display_name,story_updates)
  select id,'Listener',true from auth.users limit 1;
 insert into public.saved_stories(user_id,story_id) select user_id,'emperor' from public.customer_profiles;
 SQL
-for migration in supabase/migrations/202612{19,20,21,22,23,24,25,26}*.sql; do sql -f "$migration"; done
+for migration in supabase/migrations/202612{19,20,21,22,23,24,25,26,27}*.sql; do sql -f "$migration"; done
 sql <<'SQL'
 do $$ begin
  if not exists(select from public.profiles join public.notification_preferences using(user_id) where story_updates)
@@ -52,6 +52,7 @@ do $$ begin
 end $$;
 SQL
 sql -f supabase/seeds/development.sql
+sql -f supabase/tests/launch.sql
 sql -f supabase/tests/customer_policies.sql
 sql -f supabase/tests/commerce.sql
 sql -f supabase/tests/telegram_fixture.sql

@@ -52,6 +52,7 @@ const env = {
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + random(),
   AUTH_SECRET: random(),
   TELEGRAM_WORKER_SECRET: random(),
+  HEALTH_CHECK_SECRET: random(),
   SW_TEST_INBOX: tmp + "/mail",
   SW_CART_STATE: tmp + "/customer",
   SW_MEDIA_STATE: tmp + "/owner",
@@ -197,6 +198,7 @@ async function execute(args) {
 let step = "port check";
 try {
   for (const port of [3210, 57451, 57452, 57453, 57454, 57455, 57456]) {
+    step = "loopback port check " + port;
     const probe = net.createServer();
     await listen(probe, port);
     probe.close();
@@ -324,9 +326,7 @@ try {
       if (error || !data.user) throw Error("Could not set up fixture");
       if (role === "owner")
         sql(
-          "insert into public.user_roles(user_id,role) values('" +
-            data.user.id +
-            "','owner') on conflict(user_id) do update set role='owner';",
+          `select sw_private.bootstrap_owner('${data.user.id}', 'owner@local.test');`,
         );
       const page = await browser.newPage({ baseURL: env.SITE_URL });
       await page.goto("/login");
@@ -351,6 +351,36 @@ try {
     "--workers=1",
     "--output=" + tmp + "/results",
   ]);
+  step = "local monitoring";
+  await execute(["scripts/telegram-worker.mjs"]);
+  await execute(["scripts/probe.mjs"]);
+  step = "restore drill";
+  const inventory = (database) =>
+    run("psql", [
+      "-XqAt",
+      "-d",
+      database,
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      `
+    select (select count(*) from public.stories), (select count(*) from public.entitlements),
+      (select count(*) from storage.objects),(select count(*) from pg_policies),
+      (select count(*) from public.user_roles where role='owner'),
+      (select count(*) from public.site_settings where key='policy_contact');`,
+    ])
+      .toString()
+      .trim();
+  const before = inventory("postgres");
+  run("pg_dump", ["-Fc", "-f", tmp + "/fixture.dump", "postgres"]);
+  run("createdb", ["restore_test"]);
+  run("pg_restore", ["-e", "-d", "restore_test", tmp + "/fixture.dump"]);
+  if (before !== inventory("restore_test") || !before.endsWith("|1|1"))
+    throw Error();
+  console.log(
+    "Restore matched stories, entitlements, objects, policies, owner and policy page",
+    before,
+  );
 } catch {
   console.error(
     "Local verification failed during " +

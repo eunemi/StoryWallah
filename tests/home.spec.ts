@@ -119,9 +119,11 @@ test("Search, bookmarks, library persistence and navigation", async ({
   await page.keyboard.press("Escape");
   await page.locator("header").getByText("Offers").click();
   await expect(page.locator("#offers")).toBeInViewport();
-  await page.getByText("Refund Policy").click();
-  await expect(dialog.getByText(/Pending orders can be cancelled/)).toBeVisible();
-  await page.keyboard.press("Escape");
+  await page
+    .getByRole("link", { name: "Refund and Cancellation Policy" })
+    .click();
+  await expect(page.getByText(/Pending orders can be cancelled/)).toBeVisible();
+  await page.goBack();
   await page.getByText("Legends of the Sky").click();
   await dialog.getByText("Garud Warrior", { exact: true }).click();
   await expect(page).toHaveURL(/garud-warrior$/);

@@ -29,7 +29,12 @@ async function dispatch() {
     ]),
   );
   if (!("id" in job)) return "skip" in job;
-  const body = job.body ?? render(job.template, job.vars);
+  // Keep editable promotional copy outside Telegram pending owner review.
+  const body =
+    job.medium === "telegram" &&
+    process.env.TELEGRAM_TEMPLATES_REVIEWED !== "true"
+      ? "Your StoryWallah account has an update. Use /access or /expiry to check your listening access."
+      : (job.body ?? render(job.template, job.vars));
   const receipt = { lease, body };
   try {
     if (job.medium === "email") {

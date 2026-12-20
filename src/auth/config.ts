@@ -1,7 +1,9 @@
 import "server-only";
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 
-export const site = process.env.SITE_URL || "http://localhost:3000";
+import { appOrigin, catalogPreview } from "@/deployment/config.mjs";
+export const site = appOrigin(process.env);
+export const readOnlyPreview = catalogPreview(process.env);
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 const isOrigin = (value: string) => {
@@ -29,6 +31,7 @@ export const demoMode =
   (site.startsWith("http://localhost:") ||
     site.startsWith("http://127.0.0.1:"));
 export const configured = Boolean(
+  !readOnlyPreview &&
   databaseReady &&
   isOrigin(site) &&
   (process.env.AUTH_SECRET?.length ?? 0) >= 32,

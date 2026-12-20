@@ -286,15 +286,19 @@ export function Basket({
               <section className="shop-box">
                 <h2>Purchase conditions</h2>
                 <p>
-                  Access covers the episodes and durations above. Renewals
-                  preserve remaining eligible time. Channel invitations require
-                  a linked account. Save your order number for support.
+                  Access grants entry to the relevant private Telegram channels
+                  for the episodes and durations above. Renewals preserve
+                  remaining eligible time. Channel invitations require a linked
+                  account. Save your order number for support.
                 </p>
                 <p>
-                  Refund policy · Pending orders can be cancelled before
-                  starting checkout with Razorpay. Partial refunds retain
-                  access. Full refunds revoke access for this purchase. Free
-                  orders have no amount to refund. For billing issues contact{" "}
+                  <Link href="/policies/terms">Terms</Link> ·{" "}
+                  <Link href="/policies/privacy">Privacy</Link> ·{" "}
+                  <Link href="/policies/refunds">Refund policy</Link> · Pending
+                  orders can be cancelled before starting checkout with
+                  Razorpay. Partial refunds retain access. Full refunds revoke
+                  access for this purchase. Free orders have no amount to
+                  refund. For billing issues contact{" "}
                   <Link href="/account/support">support</Link>.
                 </p>
               </section>

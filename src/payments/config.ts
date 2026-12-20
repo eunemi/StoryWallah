@@ -22,6 +22,10 @@ export function settings() {
   if (
     mode === "live" &&
     (approval !== "true" ||
+      process.env.APP_ENV !== "production" ||
+      process.env.VERCEL_ENV === "preview" ||
+      process.env.TELEGRAM_SALES_REVIEWED !== "true" ||
+      process.env.LAUNCH_APPROVED !== "true" ||
       !site.startsWith("https://") ||
       process.env.NODE_ENV !== "production")
   )

@@ -13,7 +13,12 @@ import {
 } from "@/telegram/core";
 import { handle } from "@/telegram/bot";
 export const runtime = "nodejs";
-const reply = (status: number) => new Response(null, { status });
+export const maxDuration = 60;
+const reply = (status: number) => {
+  if (status >= 400)
+    console.warn({ event: "webhook_rejected", provider: "telegram", status });
+  return new Response(null, { status });
+};
 export async function POST(req: Request) {
   const env = config();
   if (!env) return reply(503);
@@ -45,7 +50,7 @@ export async function POST(req: Request) {
   } catch (e) {
     await write("retry", d).catch(() => {});
     console.warn({
-      update: d.update,
+      event: "telegram_webhook_retry",
       code: apiError(e),
       task: "telegram webhook",
     });

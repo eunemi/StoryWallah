@@ -5,8 +5,13 @@ import { settings } from "@/payments/config";
 import { authentic, paymentId, gatewayId } from "@/payments/protocol";
 import { payments } from "@/payments/service";
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
-const reply = (status: number) => new Response(null, { status });
+const reply = (status: number) => {
+  if (status >= 400)
+    console.warn({ event: "webhook_rejected", provider: "razorpay", status });
+  return new Response(null, { status });
+};
 export async function POST(req: Request) {
   const config = settings();
   if (!config) return reply(503);
@@ -81,7 +86,11 @@ export async function POST(req: Request) {
     await payments().event(data);
     return reply(204);
   } catch {
-    console.error({ event: data.event, kind: data.kind, status: "retry" });
+    console.error({
+      event: "payment_webhook_retry",
+      kind: data.kind,
+      status: "retry",
+    });
     return reply(503);
   }
 }

@@ -1,0 +1,15 @@
+.env*
+*.dump
+*.backup
+backups
+playwright
+playwright-report
+test-results
+tests
+docs
+supabase
+deploy
+.github
+*.md
+*.pem
+*.key

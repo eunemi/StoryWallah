@@ -4,7 +4,7 @@ import { configured } from "@/auth/config";
 import { matches } from "@/telegram/core";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
-  const key = process.env.TELEGRAM_WORKER_SECRET;
+  const key = process.env.HEALTH_CHECK_SECRET;
   const reply = (status: number) =>
     new Response(null, {
       status,

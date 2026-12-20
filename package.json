@@ -15,7 +15,10 @@
     "telegram:setup": "node --env-file-if-exists=.env.local scripts/telegram.mjs",
     "telegram:worker": "node --env-file-if-exists=.env.local scripts/telegram-worker.mjs",
     "check:config": "node --env-file-if-exists=.env.local scripts/check-config.mjs",
-    "test:stack": "node scripts/local-stack.mjs"
+    "test:stack": "node scripts/local-stack.mjs",
+    "check:runtime": "node --env-file-if-exists=.env.local scripts/check-config.mjs --runtime",
+    "test:config": "node --test scripts/config.test.mjs",
+    "monitor": "node --env-file-if-exists=.env.local scripts/probe.mjs"
   },
   "private": true,
   "dependencies": {
