@@ -101,9 +101,13 @@ test("Local guest merge, pending order, cancellation and zero-price fulfillment"
   await expect(page.locator(".cart-final")).toContainText("₹117");
   await page.reload();
   await expect(page.locator(".cart-final")).toContainText("₹117");
-  const place = page.getByText("Create pending order");
+  const terms = page.getByRole("checkbox", {
+    name: /I accept the purchase conditions/,
+  });
+  const place = page.getByRole("button", { name: "Create pending order" });
   await expect(place).toBeDisabled();
-  await page.getByRole("checkbox").check();
+  await terms.check();
+  await expect(place).toBeEnabled();
   await place.click();
   await expect(
     page.getByRole("heading", { name: "Pending payment" }),
@@ -119,10 +123,32 @@ test("Local guest merge, pending order, cancellation and zero-price fulfillment"
   await add(page, "garud-warrior");
   await page.getByText("Proceed to checkout").click();
   await expect(page).toHaveURL("/checkout");
+  await terms.check();
+  await expect(place).toBeEnabled();
   await page.getByRole("textbox", { name: "Coupon code" }).fill("FREE7");
-  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  // Hold the real coupon request so even a fast server exercises pending consent.
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/checkout", async (route) => {
+    if (route.request().method() === "POST") await pending;
+    await route.continue();
+  });
+  try {
+    await page.getByRole("button", { name: "Apply", exact: true }).click();
+    await expect(terms).toBeDisabled();
+    await expect(page.locator(".cart-cta button")).toBeDisabled();
+  } finally {
+    release();
+  }
   await expect(page.locator(".cart-final")).toContainText("₹0");
-  await page.getByRole("checkbox").check();
-  await page.getByText("Confirm free order").click();
+  const confirm = page.getByRole("button", { name: "Confirm free order" });
+  await expect(terms).toBeEnabled();
+  await expect(terms).not.toBeChecked();
+  await expect(confirm).toBeDisabled();
+  await terms.check();
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
   await expect(page.getByText("Access activation pending")).toBeVisible();
 });

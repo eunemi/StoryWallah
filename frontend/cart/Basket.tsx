@@ -99,9 +99,13 @@ export function Basket({
           router.refresh();
           return;
         }
-        set(next);
-        accept(false);
-        if (input.op === "coupon" && !next.rejected) edit("");
+        // Commit the new total with the revalidated basket. An earlier render
+        // would let the shopper accept terms just before the revision remounts.
+        start(() => {
+          set(next);
+          accept(false);
+          if (input.op === "coupon" && !next.rejected) edit("");
+        });
       } catch {
         fail("Connection lost. Refresh and check your orders before retrying.");
       }
@@ -385,6 +389,7 @@ export function Basket({
                 <label className="policy">
                   <input
                     type="checkbox"
+                    disabled={blocked || state.demo}
                     checked={ack}
                     onChange={(e) => accept(e.target.checked)}
                   />
