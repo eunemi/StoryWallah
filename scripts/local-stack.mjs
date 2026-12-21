@@ -51,6 +51,7 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: service,
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + random(),
   AUTH_SECRET: random(),
+  AUTH_GOOGLE_ENABLED: "true",
   TELEGRAM_WORKER_SECRET: random(),
   HEALTH_CHECK_SECRET: random(),
   SW_TEST_INBOX: tmp + "/mail",
@@ -252,6 +253,12 @@ try {
     GOTRUE_JWT_AUD: "authenticated",
     GOTRUE_JWT_DEFAULT_GROUP_NAME: "authenticated",
     GOTRUE_EXTERNAL_EMAIL_ENABLED: true,
+    // Synthetic client. The browser test intercepts the Google redirect locally.
+    GOTRUE_EXTERNAL_GOOGLE_ENABLED: true,
+    GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID:
+      "storywallah-test.apps.googleusercontent.com",
+    GOTRUE_EXTERNAL_GOOGLE_SECRET: random(),
+    GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: env.SUPABASE_URL + "/auth/v1/callback",
     GOTRUE_SMTP_HOST: loop,
     GOTRUE_SMTP_PORT: 27455,
     GOTRUE_SMTP_ADMIN_EMAIL: "test@local.test",
@@ -329,11 +336,13 @@ try {
           `select sw_private.bootstrap_owner('${data.user.id}', 'owner@local.test');`,
         );
       const page = await browser.newPage({ baseURL: env.SITE_URL });
-      await page.goto("/login");
+      await page.goto(role === "owner" ? "/admin/login" : "/login");
       await page.fill("#email", email);
       await page.fill("#password", password);
       await page.locator(".auth-form .primary:visible").click();
-      await page.waitForURL("**/account", { timeout: 8000 });
+      await page.waitForURL(role === "owner" ? "**/admin" : "**/account", {
+        timeout: 12000,
+      });
       await page.context().storageState({ path: tmp + "/" + role });
       await page.close();
     }

@@ -1,6 +1,6 @@
 import { search, type Params } from "@/backend/catalog";
-import { Bookmarks } from "@/account/Bookmarks";
-import { Explore } from "@/components/Explore";
+import { Bookmarks } from "@/frontend/account/Bookmarks";
+import { Explore } from "@/frontend/components/Explore";
 const title = "Explore Audio Stories | StoryWallah";
 const description =
   "Browse audio series by genre, language, price and release status. Listen to free previews before choosing a plan.";

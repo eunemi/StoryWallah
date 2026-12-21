@@ -1,11 +1,10 @@
+import { shopOffers } from "@/backend/offers";
 import Link from "next/link";
-import { z } from "zod";
-import { publicRpc, catalogId, currency, minor } from "@/backend/database";
-import { money } from "@/domain/catalog";
-import { CartButton } from "@/cart/Controls";
-import { lengthLabel } from "@/cart/model";
-import { demoMode } from "@/auth/config";
-import { pageNumber } from "@/account/data";
+import { money } from "@/shared/domain/catalog";
+import { CartButton } from "@/frontend/cart/Controls";
+import { lengthLabel } from "@/shared/cart/model";
+import { demoMode } from "@/backend/auth/config";
+import { pageNumber } from "@/backend/account/data";
 import { redirect } from "next/navigation";
 
 const title = "Story bundles and memberships | StoryWallah";
@@ -24,26 +23,6 @@ export const metadata = {
     images: ["/art/empire.webp"],
   },
 };
-const offers = z.array(
-  z.object({
-    id: catalogId,
-    title: z.string(),
-    offer_type: z.string(),
-    selling_minor: minor,
-    currency,
-    ends_at: z.string().nullable(),
-    items: z.array(
-      z.object({
-        title: z.string(),
-        plan: z.string(),
-        first: z.int(),
-        last: z.int(),
-        unit: z.string(),
-        count: z.int().nullable(),
-      }),
-    ),
-  }),
-);
 export default async function Offers({
   searchParams,
 }: {
@@ -51,7 +30,7 @@ export default async function Offers({
 }) {
   if (demoMode) redirect("/#offers");
   const page = pageNumber((await searchParams).page);
-  const rows = await publicRpc("shop_offers", { page_no: page }, offers);
+  const rows = await shopOffers(page);
   return (
     <main id="main" className="wrap shop">
       <Link href="/stories" className="shop-back">

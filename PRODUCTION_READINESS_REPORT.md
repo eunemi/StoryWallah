@@ -1,5 +1,17 @@
 # StoryWallah production readiness · Phase 12
 
+## Latest staging check
+
+[Public catalog](https://storywallah-preview.vercel.app) · [Protected branch](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app) · [Vercel build](https://vercel.com/arya-s-projects-fb726185/storywallah/9P9azTALzD6T1te7QkiwNS2xcb3j) · [हिंदी सेटअप गाइड](LAUNCH_HI.md)
+
+The CLI deployed the local frontend/backend reorganization from a working tree based on `af0ba23`. That Git commit alone does not reproduce this deployment. The branch has a stable Preview SITE_URL. Only the read-only public alias has a protection exception. Keep it pinned and remove its exception before assigning a private build. Temporary CLI automation access was revoked.
+
+The public origin passed 20 browser checks at four widths, the admin redirect and an unauthenticated health check (401). Mobile playback, transcript opening and search to story navigation passed. The separate [protected staging deployment](https://vercel.com/arya-s-projects-fb726185/storywallah/6Z9D2JqLyXrBgcYVigEZ61TndKnK) now uses a sensitive server key scoped to Preview on `codex/phase-12`. Login and registration controls were enabled, the guest cart loaded without errors and the library API returned 200. A verified email account signed in and received the one-time staging Owner role. The audit record and dashboard, staff, activity and settings permissions were verified in the staging database. The production hostname returned 404 and the project had zero Production environment variables. Keep sales disabled.
+
+The [Google sign-in build](https://vercel.com/arya-s-projects-fb726185/storywallah/5KEEE1y69V7pQCt5eH7UGE5xzRuk) is on the protected branch. The application checks both its branch flag and Supabase's Google provider status. Email login and registration remained enabled while the provider was off, and the deployed cancellation callback preserved the Admin return path. A disposable Supabase instance verified the PKCE redirect from both forms with a simulated Google account picker. Complete the [provider setup and real account test](ENVIRONMENT_SETUP.md#google-sign-in-on-staging) before relying on Google sign-in.
+
+## Earlier Phase 12 deployment
+
 **Staging is available. Hold production sales.** [Preview](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app) · [Admin entry](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app/admin) · [Tested revision](https://github.com/eunemi/StoryWallah/commit/552188245d39f36f77859e132da5719811e8a206) · [Launch gates](LAUNCH_CHECKLIST.md).
 
 The Vercel project is protected. Sign in with the authorized Vercel account. An initial deployment request without an explicit target was classified as production and canceled before release. Subsequent deployments used the staging target. The production branch remains unchanged. No commercial activation, real payment, paid subscription or custom domain purchase occurred. Temporary Vercel share access was used for automated testing. The protected URLs above omit access tokens.

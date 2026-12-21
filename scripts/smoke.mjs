@@ -36,6 +36,7 @@ try {
       "/stories/god-king-emperor",
       "/policies/contact",
       "/login",
+      "/admin/login",
     ]) {
       step = width + " " + path;
       const response = await page.goto(entry.origin + path, {
@@ -80,7 +81,7 @@ try {
   await page.waitForURL(
     (url) =>
       url.origin === entry.origin &&
-      url.pathname === "/login" &&
+      url.pathname === "/admin/login" &&
       url.searchParams.get("next") === "/admin",
     { timeout: 12000 },
   );

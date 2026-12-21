@@ -5,7 +5,7 @@ import {
   reconcile,
   verifyCallback,
   type Purchase,
-} from "../src/payments/protocol";
+} from "../src/backend/payments/protocol";
 const order: Purchase = {
   id: "f1c15b4c-995b-46fa-ae12-1f315b2fabc3",
   gateway: "order_fixture",

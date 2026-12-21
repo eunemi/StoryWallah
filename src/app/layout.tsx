@@ -1,16 +1,14 @@
-import { site, readOnlyPreview } from "@/auth/config";
+import { site, readOnlyPreview } from "@/backend/auth/config";
 import { cookies } from "next/headers";
-import { MergeCart } from "@/cart/Controls";
-import { guestKey } from "@/cart/service";
-import { design } from "@/admin/design";
+import { guestKey } from "@/backend/cart/service";
+import { design } from "@/backend/admin/design";
 import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/cinzel";
 import "./globals.css";
-import { ViewerProvider } from "@/account/Viewer";
-import { session } from "@/auth/server";
-import { Playback } from "@/components/Player";
-import { Shell } from "@/components/Shell";
+import { ViewerProvider } from "@/frontend/account/Viewer";
+import { session } from "@/backend/auth/server";
+import { Shell } from "@/frontend/components/Shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await design();
@@ -39,11 +37,13 @@ export default async function Layout({
             Catalog preview · Sign-in, purchases and delivery are off.
           </div>
         )}
-        {(await session()) && (await cookies()).has(guestKey) && <MergeCart />}
         <ViewerProvider account={(await session()) ? { ids: [] } : null}>
-          <Playback>
-            <Shell site={await design()}>{children}</Shell>
-          </Playback>
+          <Shell
+            site={await design()}
+            guestCart={(await cookies()).has(guestKey)}
+          >
+            {children}
+          </Shell>
         </ViewerProvider>
       </body>
     </html>

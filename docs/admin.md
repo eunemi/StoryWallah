@@ -13,7 +13,7 @@ Use the [one-time database operator procedure](../ADMIN_USER_GUIDE.md#first-owne
 | Support | Customer, order and access lookup, ticket responses |
 | Customer or visitor | No dashboard access |
 
-The [server](../src/admin/server.ts) checks each requested section. The [database](../supabase/migrations/202612200001_admin.sql) verifies roles separately. Restricted staff land on their first allowed page. Review Activity after sensitive changes. Keep credentials and private customer information out of reasons. Suspension sets Auth's ban timestamp. Test existing session expiry and refresh behavior on staging before relying on immediate lockout.
+The [server](../src/backend/admin/server.ts) checks each requested section. The [database](../supabase/migrations/202612200001_admin.sql) verifies roles separately. Restricted staff land on their first allowed page. Review Activity after sensitive changes. Keep credentials and private customer information out of reasons. Suspension sets Auth's ban timestamp. Test existing session expiry and refresh behavior on staging before relying on immediate lockout.
 
 ## Operations
 

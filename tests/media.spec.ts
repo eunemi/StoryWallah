@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { validate, embed } from "../src/media/types";
+import { validate, embed } from "../src/shared/media/types";
 
 test("Upload formats, limits and external video allowlist", () => {
   for (const [name, type] of Object.entries({

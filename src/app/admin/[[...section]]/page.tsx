@@ -1,15 +1,26 @@
-import { Policies } from "@/admin/Policies";
-import { publishedPolicy } from "@/admin/policy";
-import { isPolicy } from "@/domain/policies";
-import { Automation, type Snapshot } from "@/admin/Automation";
-import { dbCheck } from "@/backend/database";
+import { Policies } from "@/frontend/admin/Policies";
+import { publishedPolicy } from "@/backend/admin/policy";
+import { isPolicy } from "@/shared/domain/policies";
+import { Automation } from "@/frontend/admin/Automation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Panel, Records } from "@/admin/Panel";
-import { guard, list, metrics, type Query } from "@/admin/server";
-import { route, title, permissions, options, type Row } from "@/admin/schema";
-import { money } from "@/domain/catalog";
-import "@/styles/admin.css";
+import { Panel, Records } from "@/frontend/admin/Panel";
+import {
+  automationOverview,
+  guard,
+  list,
+  metrics,
+  type Query,
+} from "@/backend/admin/server";
+import {
+  route,
+  title,
+  permissions,
+  options,
+  type Row,
+} from "@/shared/admin/schema";
+import { money } from "@/shared/domain/catalog";
+import "@/frontend/styles/admin.css";
 
 export async function generateMetadata({
   params,
@@ -34,18 +45,13 @@ export default async function Page({
   const { section = [] } = await params;
   if (section.length > 1) notFound();
   const s = section[0] ?? "overview";
-  const { role, client } = await guard(s);
+  const { role } = await guard(s);
   const query = await searchParams;
   const slug = isPolicy(query.policy) ? query.policy : "terms";
   if (s === "automation" || s === "notifications") {
     const page = Math.max(1, Math.min(3334, parseInt(query.page || "") || 1));
     const state = query.status === "failed" ? "failed" : "";
-    const { data, error } = await client.rpc("lifecycle_admin", {
-      op: "overview",
-      d: { offset: (page - 1) * 30, state },
-    });
-    dbCheck(error, "automation");
-    const info = data as Snapshot;
+    const info = await automationOverview(page, state);
     const alerts = [
       !info.healthy ? "Scheduler heartbeat missing or overdue." : "",
       info.counts.Failed ? "Failed jobs need review." : "",

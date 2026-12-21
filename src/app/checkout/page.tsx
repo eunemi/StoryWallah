@@ -1,7 +1,7 @@
-import { paymentStatus, settings } from "@/payments/config";
-import { Basket } from "@/cart/Basket";
-import { cart } from "@/cart/service";
-import { requireAccount } from "@/auth/server";
+import { paymentStatus, settings } from "@/backend/payments/config";
+import { Basket } from "@/frontend/cart/Basket";
+import { cart } from "@/backend/cart/service";
+import { requireAccount } from "@/backend/auth/server";
 export const metadata = {
   title: "Checkout | StoryWallah",
   robots: { index: false, follow: false },

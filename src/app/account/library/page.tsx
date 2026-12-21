@@ -1,8 +1,8 @@
-import { pageNumber } from "@/account/data";
+import { pageNumber } from "@/backend/account/data";
 import Link from "next/link";
-import { requireAccount } from "@/auth/server";
-import { subscriptions } from "@/account/data";
-import { LibraryRows, Pager } from "@/account/Sections";
+import { requireAccount } from "@/backend/auth/server";
+import { subscriptions } from "@/backend/account/data";
+import { LibraryRows, Pager } from "@/frontend/account/Sections";
 
 export default async function Library({
   searchParams,

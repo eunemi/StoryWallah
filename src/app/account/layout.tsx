@@ -1,7 +1,7 @@
-import { AccountNav } from "@/account/Nav";
-import { Avatar } from "@/account/Avatar";
-import { profile } from "@/account/data";
-import { requireAccount } from "@/auth/server";
+import { AccountNav } from "@/frontend/account/Nav";
+import { Avatar } from "@/frontend/account/Avatar";
+import { profile } from "@/backend/account/data";
+import { requireAccount } from "@/backend/auth/server";
 export const metadata = {
   title: "My account | StoryWallah",
   robots: { index: false, follow: false },
@@ -12,7 +12,7 @@ export default async function AccountLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { email } = await requireAccount();
+  const { email, role } = await requireAccount();
   const user = await profile();
   return (
     <main id="main" className="account wrap">
@@ -24,7 +24,7 @@ export default async function AccountLayout({
             <p>{email}</p>
           </div>
         </div>
-        <AccountNav />
+        <AccountNav staff={role !== "customer"} />
       </aside>
       <div className="account-content">{children}</div>
     </main>

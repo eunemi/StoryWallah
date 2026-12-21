@@ -24,6 +24,7 @@ test("Private responses and operational probes fail closed", async ({
     "/account",
     "/checkout",
     "/admin",
+    "/admin/login",
     "/api/health",
     "/api/media",
     "/auth/callback?next=//example.org",

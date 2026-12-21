@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { invalidSettings } from "../src/deployment/config.mjs";
+import { invalidSettings } from "../src/backend/deployment/config.mjs";
 const secret = () => randomBytes(32).toString("hex");
 const staging = {
   APP_ENV: "staging",

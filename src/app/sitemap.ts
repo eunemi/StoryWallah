@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { site, demoMode } from "@/auth/config";
+import { site, demoMode } from "@/backend/auth/config";
 import { publicRpc, catalogId } from "@/backend/database";
 import { z } from "zod";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = demoMode ? ["/", "/stories"] : ["/", "/stories", "/offers"];
   if (demoMode) {
-    const { published } = await import("@/data/catalog");
+    const { published } = await import("@/backend/data/catalog");
     for (const { story } of published) paths.push("/stories/" + story.slug);
   } else {
     let after_slug = "";

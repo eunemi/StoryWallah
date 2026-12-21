@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { databaseReady } from "@/auth/config";
+import { databaseReady } from "@/backend/auth/config";
 
 export class ServiceError extends Error {
   constructor(

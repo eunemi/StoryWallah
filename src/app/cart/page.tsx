@@ -1,6 +1,6 @@
-import { Basket } from "@/cart/Basket";
-import { cart } from "@/cart/service";
-import { session } from "@/auth/server";
+import { Basket } from "@/frontend/cart/Basket";
+import { cart } from "@/backend/cart/service";
+import { session } from "@/backend/auth/server";
 export const metadata = {
   title: "Your cart | StoryWallah",
   robots: { index: false, follow: false },

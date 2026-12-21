@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
-import { demoMode } from "@/auth/config";
+import { demoMode } from "@/backend/auth/config";
 import {
   catalogId,
   minor,
@@ -18,10 +18,10 @@ import {
   type Story,
   type Catalog,
   type SearchResult,
-} from "@/domain/catalog";
-import { embed } from "@/media/types";
-import { parse, type Params } from "@/domain/filters";
-export type { Params } from "@/domain/filters";
+} from "@/shared/domain/catalog";
+import { embed } from "@/shared/media/types";
+import { parse, type Params } from "@/shared/domain/filters";
+export type { Params } from "@/shared/domain/filters";
 
 const unit = z.enum(["hour", "day", "month", "lifetime"]);
 const text = z
@@ -162,7 +162,7 @@ export const categories = cache(async () =>
     ? {
         genres: [...genres],
         languages: [...languages],
-        sections: (await import("@/data/catalog")).shelves.map((s) => ({
+        sections: (await import("@/backend/data/catalog")).shelves.map((s) => ({
           id: s.id,
           title: s.title,
           size: s.items.length,
@@ -177,7 +177,7 @@ export async function storiesById(input: string[]): Promise<Story[]> {
   const ids = checked(z.array(catalogId).max(30), input, "story IDs");
   if (!ids.length) return [];
   if (demoMode) {
-    const samples = await import("@/data/catalog");
+    const samples = await import("@/backend/data/catalog");
     return ids.flatMap(
       (id) => samples.published.find((x) => x.story.id === id)?.story ?? [],
     );
@@ -187,7 +187,8 @@ export async function storiesById(input: string[]): Promise<Story[]> {
 export const getStory = cache(
   async (slug: string): Promise<Story | undefined> => {
     if (!catalogId.safeParse(slug).success) return;
-    if (demoMode) return (await import("@/data/catalog")).getStory(slug);
+    if (demoMode)
+      return (await import("@/backend/data/catalog")).getStory(slug);
     const [s] = await publishedId(slug);
     if (!s) return;
     const list = await published("story-" + s.id, () => storiesById([s.id]));
@@ -198,7 +199,7 @@ export async function getActivePlan(slug: string, id: string) {
   return (await getStory(slug))?.plans.find((p) => p.available && p.id === id);
 }
 export async function related(story: Story) {
-  if (demoMode) return (await import("@/data/search")).related(story);
+  if (demoMode) return (await import("@/backend/data/search")).related(story);
   return published("related-" + story.id, async () =>
     storiesById(
       await publicRpc(
@@ -213,7 +214,7 @@ export async function parseFilters(params: Params) {
   return parse(params, await categories());
 }
 export async function search(params: Params): Promise<SearchResult> {
-  if (demoMode) return (await import("@/data/search")).search(params);
+  if (demoMode) return (await import("@/backend/data/search")).search(params);
   const facets = await categories();
   const filters = parse(params, facets);
   const { min, max, ...args } = filters;
@@ -257,7 +258,7 @@ export async function getBundles() {
   );
 }
 export async function getCatalog(): Promise<Catalog> {
-  if (demoMode) return (await import("@/data/catalog")).getCatalog();
+  if (demoMode) return (await import("@/backend/data/catalog")).getCatalog();
   const facets = await categories();
   return published("home", async () => {
     const [featured, sections, offers] = await Promise.all([

@@ -1,6 +1,12 @@
 # Operating StoryWallah
 
-[Staging admin](https://storywallah-8st73fhtz-arya-s-projects-fb726185.vercel.app/admin) · [Role matrix and workflows](docs/admin.md)
+[Staging admin](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app/admin/login) · [Role matrix and workflows](docs/admin.md)
+
+## Sign in to the admin portal
+
+Open the staging link above. Vercel may first ask you to sign in to the team. On **Admin portal**, choose Google or enter the email and password for your staff account. StoryWallah checks your assigned role and opens the requested section if permitted. Otherwise, staff land on their first available section.
+
+The storefront and portal share one StoryWallah session in this browser. Staff who already signed in through the storefront can choose **Account → Admin portal**. If you see **Staff access required**, choose **Sign out and switch account** and select the correct identity. Signing out ends the shared session. Registration alone grants customer access.
 
 ## First owner
 

@@ -1,9 +1,9 @@
-import { requireAccount } from "@/auth/server";
-import { telegram } from "@/account/data";
-import { ConnectionStatus } from "@/account/Sections";
-import { connection } from "@/telegram/actions";
-import { Connect, Join } from "@/telegram/Controls";
-import { links, hash } from "@/telegram/core";
+import { requireAccount } from "@/backend/auth/server";
+import { telegram } from "@/backend/account/data";
+import { ConnectionStatus } from "@/frontend/account/Sections";
+import { connection } from "@/backend/telegram/actions";
+import { Connect, Join } from "@/frontend/telegram/Controls";
+import { links, hash } from "@/backend/telegram/core";
 import Link from "next/link";
 export default async function Telegram() {
   const { id } = await requireAccount("/account/telegram");

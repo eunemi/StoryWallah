@@ -1,7 +1,7 @@
-import { design } from "@/admin/design";
+import { design } from "@/backend/admin/design";
 import { getCatalog } from "@/backend/catalog";
-import { Bookmarks } from "@/account/Bookmarks";
-import { Storefront } from "@/components/Storefront";
+import { Bookmarks } from "@/frontend/account/Bookmarks";
+import { Storefront } from "@/frontend/components/Storefront";
 
 export const metadata = {
   alternates: { canonical: "/" },

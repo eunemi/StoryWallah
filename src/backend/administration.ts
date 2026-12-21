@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { requireRole } from "@/auth/server";
+import { requireRole } from "@/backend/auth/server";
 import {
   catalogId,
   checked,

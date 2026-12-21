@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { command } from "../src/cart/model";
+import { command } from "../src/shared/cart/model";
 async function add(page: Page, slug: string) {
   await page.goto("/stories/" + slug);
   await page.getByRole("button", { name: "Buy access" }).click();

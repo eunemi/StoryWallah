@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { status, type Access } from "../src/account/model";
+import { status, type Access } from "../src/shared/account/model";
 
 const protectedPaths = [
   "/account",
@@ -54,8 +54,12 @@ test("Session-free forms and purchase return path", async ({ page }) => {
   await expect(page.locator("#password")).toHaveAttribute("type", "text");
   await page.getByLabel("Hide new password").click();
   await expect(page.locator("#password")).toHaveAttribute("type", "password");
-  if (!process.env.SUPABASE_URL)
+  if (!process.env.SUPABASE_URL) {
     await expect(page.locator(".auth-form .primary:visible")).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Continue with Google" }),
+    ).toHaveCount(0);
+  }
 });
 test("Expiry takes precedence for lapsed active access", () => {
   const record = {
@@ -177,4 +181,81 @@ test("Local Supabase verification, protected profile, wishlist, logout and passw
   await expect(page.getByRole("radio").last()).toBeChecked();
   await page.goto("/account/settings");
   await logout();
+  await page.goto("/admin/login?next=%2Fadmin%2Forders");
+  await details(changed);
+  await submit();
+  await expect(
+    page.getByRole("heading", { name: "Staff access required" }),
+  ).toBeVisible();
+  await expect(page.locator(".workspace")).toHaveCount(0);
+  await page.getByRole("button", { name: /switch account/ }).click();
+  await expect(page).toHaveURL("/admin/login?next=%2Fadmin%2Forders");
+  await expect(
+    page.getByRole("button", { name: "Sign in to dashboard" }),
+  ).toBeEnabled();
+});
+
+test("Local Google sign-in uses PKCE and keeps the return path on cancellation", async ({
+  page,
+}) => {
+  const auth = process.env.SUPABASE_URL;
+  test.skip(
+    !inbox ||
+      auth !== "http://127.0.0.1:27452" ||
+      process.env.AUTH_GOOGLE_ENABLED !== "true",
+    "Requires disposable Google OAuth fixture",
+  );
+  const button = page.getByRole("button", { name: "Continue with Google" });
+  await page.route("https://accounts.google.com/**", (route) =>
+    route.fulfill({ status: 200, body: "Test account selector" }),
+  );
+  for (const [path, next] of [
+    ["/login", "/account"],
+    ["/admin/login", "/admin/stories"],
+    ["/register", "/account/library"],
+  ]) {
+    await page.goto(path + "?next=" + encodeURIComponent(next));
+    await expect(button).toBeEnabled();
+    await page.fill("#email", "incomplete");
+    const consent = page.waitForRequest(
+      (req) => new URL(req.url()).hostname === "accounts.google.com",
+    );
+    const start = page.waitForRequest((req) =>
+      req.url().startsWith(auth + "/auth/v1/authorize?"),
+    );
+    const post = page.waitForRequest(
+      (req) => req.method() === "POST" && new URL(req.url()).pathname === path,
+    );
+    await button.click();
+    const params = new URL((await start).url()).searchParams;
+    expect((await post).postData()).not.toContain("incomplete");
+    expect(params.get("provider")).toBe("google");
+    expect(params.get("code_challenge_method")?.toLowerCase()).toBe("s256");
+    expect(params.get("code_challenge")).toBeTruthy();
+    const callback = new URL(params.get("redirect_to")!);
+    expect(callback.origin).toBe("http://127.0.0.1:3210");
+    expect(callback.pathname).toBe("/auth/callback");
+    expect(callback.searchParams.get("next")).toBe(next);
+    const provider = new URL((await consent).url()).searchParams;
+    expect(provider.get("redirect_uri")).toBe(auth + "/auth/v1/callback");
+    expect(provider.get("prompt")).toBe("select_account");
+    expect(provider.get("state")).toBeTruthy();
+    const verifier = (await page.context().cookies(callback.origin)).find((c) =>
+      c.name.endsWith("-code-verifier"),
+    );
+    expect(verifier?.httpOnly).toBe(true);
+    callback.searchParams.set("error", "access_denied");
+    await page.goto(callback.href);
+    await expect(page).toHaveURL(
+      (path === "/admin/login" ? path : "/login") +
+        "?error=cancelled&next=" +
+        encodeURIComponent(next),
+    );
+    await expect(
+      page.getByRole("status").filter({ hasText: /Sign-in was cancelled/ }),
+    ).toBeVisible();
+    await expect(page.locator("#password:visible")).toBeEnabled();
+  }
+  await page.goto("/forgot-password");
+  await expect(button).toHaveCount(0);
 });

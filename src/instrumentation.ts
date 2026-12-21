@@ -1,5 +1,5 @@
 import type { Instrumentation } from "next";
-import { invalidSettings } from "./deployment/config.mjs";
+import { invalidSettings } from "@/backend/deployment/config.mjs";
 
 export function register() {
   const failures = invalidSettings(process.env);

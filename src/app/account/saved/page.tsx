@@ -1,6 +1,6 @@
-import { pageNumber } from "@/account/data";
-import { requireAccount } from "@/auth/server";
-import { Saved } from "@/account/Sections";
+import { pageNumber } from "@/backend/account/data";
+import { requireAccount } from "@/backend/auth/server";
+import { Saved } from "@/frontend/account/Sections";
 export default async function SavedPage({
   searchParams,
 }: {

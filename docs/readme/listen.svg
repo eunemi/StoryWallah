@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="44" viewBox="0 0 180 44" role="img" aria-label="Explore catalog">
+  <rect width="180" height="44" rx="10" fill="#ce1836"/>
+  <path fill="white" d="M21 14.5a1 1 0 0 1 1.5-.9l12 7.5a1 1 0 0 1 0 1.8l-12 7.5a1 1 0 0 1-1.5-.9z"/>
+  <text x="46" y="27" font-family="Arial, sans-serif" font-weight="bold" font-size="15" fill="#fff">Explore catalog</text>
+</svg>

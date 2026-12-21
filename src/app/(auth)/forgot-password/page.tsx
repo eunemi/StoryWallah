@@ -1,4 +1,4 @@
-import { AuthPage, type AuthProps } from "@/auth/AuthPage";
+import { AuthPage, type AuthProps } from "@/frontend/auth/AuthPage";
 export const metadata = {
   title: "Forgot password | StoryWallah",
   robots: { index: false, follow: false },

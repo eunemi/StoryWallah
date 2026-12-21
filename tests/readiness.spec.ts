@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pages, route } from "../src/admin/schema";
+import { pages, route } from "../src/shared/admin/schema";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 const sizes = [
@@ -28,6 +28,7 @@ const paths = {
     "/stories/god-king-emperor",
     "/cart",
     "/login",
+    "/admin/login",
     "/register",
     "/forgot-password",
     "/reset-password",

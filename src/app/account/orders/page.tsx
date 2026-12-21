@@ -1,7 +1,7 @@
-import { pageNumber } from "@/account/data";
-import { requireAccount } from "@/auth/server";
-import { orders } from "@/account/data";
-import { OrderList, Pager } from "@/account/Sections";
+import { pageNumber } from "@/backend/account/data";
+import { requireAccount } from "@/backend/auth/server";
+import { orders } from "@/backend/account/data";
+import { OrderList, Pager } from "@/frontend/account/Sections";
 export default async function History({
   searchParams,
 }: {

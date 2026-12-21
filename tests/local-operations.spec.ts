@@ -17,6 +17,29 @@ async function login(page: Page, state: string) {
     .context()
     .addCookies(JSON.parse(readFileSync(state, "utf8")).cookies);
 }
+test("Local staff portal separates customer and owner navigation", async ({
+  page,
+}) => {
+  await login(page, customer!);
+  await page.goto("/account");
+  await expect(page.getByRole("link", { name: "Admin portal" })).toHaveCount(0);
+  await page.goto("/admin");
+  await expect(
+    page.getByRole("heading", { name: "Staff access required" }),
+  ).toBeVisible();
+  await expect(page.locator(".desk")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /switch account/ }),
+  ).toBeVisible();
+  await login(page, staff!);
+  await page.goto("/account");
+  await page.getByRole("link", { name: "Admin portal" }).click();
+  await expect(page.locator(".workspace:visible")).toBeVisible();
+  await page.goto("/admin/login?next=%2Fadmin%2Fstories");
+  await expect(page).toHaveURL("/admin/stories");
+  await expect(page.locator(".workspace:visible")).toBeVisible();
+});
+
 test("Local customer isolation, support request and staff reply", async ({
   page,
 }) => {

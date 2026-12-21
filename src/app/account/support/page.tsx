@@ -1,19 +1,10 @@
+import { supportTickets } from "@/backend/account/data";
 import Link from "next/link";
-import { requireAccount } from "@/auth/server";
-import { Ticket } from "@/account/Ticket";
-import { design } from "@/admin/design";
-import { dbCheck } from "@/backend/database";
-import { exactDate } from "@/account/Sections";
+import { Ticket } from "@/frontend/account/Ticket";
+import { design } from "@/backend/admin/design";
+import { exactDate } from "@/frontend/account/Sections";
 export default async function Support() {
-  const { client, id } = await requireAccount("/account/support");
-  const { contact } = await design();
-  const { data, error } = await client
-    .from("support_tickets")
-    .select("id,subject,body,status,response,created_at")
-    .eq("user_id", id)
-    .order("created_at", { ascending: false })
-    .limit(20);
-  dbCheck(error, "support requests");
+  const [data, { contact }] = await Promise.all([supportTickets(), design()]);
   return (
     <>
       <h1>Customer support</h1>

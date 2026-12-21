@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LibraryBig, Clock3, ReceiptText, ChevronRight } from "lucide-react";
-import { profile, accountTotals, telegram } from "@/account/data";
-import { Saved, ConnectionStatus } from "@/account/Sections";
-import { requireAccount } from "@/auth/server";
+import { profile, accountTotals, telegram } from "@/backend/account/data";
+import { Saved, ConnectionStatus } from "@/frontend/account/Sections";
+import { requireAccount } from "@/backend/auth/server";
 
 export default async function Overview() {
   await requireAccount();

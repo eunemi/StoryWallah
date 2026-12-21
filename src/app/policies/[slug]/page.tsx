@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPolicy, policies, policyKeys } from "@/domain/policies";
-import { publishedPolicy } from "@/admin/policy";
-import { design } from "@/admin/design";
+import { isPolicy, policies, policyKeys } from "@/shared/domain/policies";
+import { publishedPolicy } from "@/backend/admin/policy";
+import { design } from "@/backend/admin/design";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;

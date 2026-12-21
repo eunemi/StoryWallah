@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import { trustedRpc } from "@/backend/database";
 import { z } from "zod";
 import { NextResponse, type NextRequest } from "next/server";
-import { configured, createClient, site } from "@/auth/config";
+import { configured, createClient, site } from "@/backend/auth/config";
 
 export async function proxy(request: NextRequest) {
   // Only browser routes are matched. Provider and worker endpoints authenticate separately.
@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
       .trim();
     const bucket = request.nextUrl.pathname.startsWith("/api/")
       ? "api"
-      : /^\/(login|register|forgot-password|reset-password)$/.test(
+      : /^\/(admin\/login|login|register|forgot-password|reset-password)$/.test(
             request.nextUrl.pathname,
           )
         ? "auth"

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="370" viewBox="0 0 1100 370" role="img" aria-labelledby="title desc">
+  <title id="title">StoryWallah architecture</title>
+  <desc id="desc">The React storefront and staff portal share a Next.js server. It connects to Supabase for identity, data and media, Razorpay for website payments, and Telegram for channel access.</desc>
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#421426"/><stop offset="1" stop-color="#100d16"/>
+    </radialGradient>
+    <linearGradient id="flow">
+      <stop stop-color="#ecaa79"/><stop offset=".52" stop-color="#f94160"/><stop offset="1" stop-color="#d8a48b"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1.2" fill="#ffffff" opacity=".12"/>
+    </pattern>
+    <g id="node">
+      <rect width="283" height="86" rx="15" fill="#1e1b26" stroke="#50414c"/>
+    </g>
+  </defs>
+  <rect width="1100" height="370" rx="20" fill="url(#light)"/>
+  <rect width="1100" height="370" fill="url(#grid)" rx="20"/>
+  <path d="M313 119H336Q359 119 359 142V228Q359 251 336 251H313M359 185H414M673 185H787M787 76H753Q730 76 730 99V271Q730 294 753 294H787" fill="none" stroke="url(#flow)" stroke-width="2.5"/>
+  <g fill="#ffd097">
+    <circle cx="359" cy="185" r="5"/><circle cx="730" cy="185" r="5"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#fff">
+    <g transform="translate(30 76)">
+      <use href="#node"/>
+      <path d="M26 50v-9a16 16 0 0 1 32 0v9M26 41h7v16h-3q-4 0-4-4zM58 41h-7v16h3q4 0 4-4z" fill="none" stroke="#ff7d87" stroke-width="3" stroke-linejoin="round"/>
+      <text x="79" y="38">Storefront</text>
+      <text x="79" y="63" fill="#c8c1d3" font-size="17" font-weight="normal">Catalog and library</text>
+    </g>
+    <g transform="translate(30 208)">
+      <use href="#node"/>
+      <path d="M42 24q7 5 15 5v13q0 12-15 20-15-8-15-20V29q8 0 15-5zm-7 18 5 5 9-10" fill="none" stroke="#ffcb86" stroke-width="3" stroke-linejoin="round"/>
+      <text x="79" y="38">Staff portal</text>
+      <text x="79" y="63" fill="#c8c1d3" font-size="17" font-weight="normal">Publishing and sales</text>
+    </g>
+    <g text-anchor="middle" transform="translate(545 185)">
+      <rect x="-133" y="-87" width="266" height="174" rx="22" fill="#271320" stroke="#e55569" stroke-width="2"/>
+      <path transform="translate(-24 -61)" fill="#ff435e" d="M1 10l5 3v21l16 7L1 36zm46 0-5 3v21l-16 7 21-5zM9 7l5 3v22l-5-2zm30 0-5 3v22l5-2zM17 12l5 2v22l-5-2zm14 0-5 2v22l5-2zM24 0l2.1 4.9L31 7l-4.9 2.1L24 14l-2.1-4.9L17 7l4.9-2.1z"/>
+      <text y="18" font-size="28">Next.js server</text>
+      <text y="50" fill="#eac0ca" font-size="18" font-weight="normal">Actions and API routes</text>
+    </g>
+    <g transform="translate(787 33)">
+      <use href="#node"/>
+      <g stroke="#5fe3bc" stroke-width="2.8" fill="none"><ellipse cx="42" cy="30" rx="15" ry="6"/><path d="M27 30v25a15 6 0 0 0 30 0V30M27 42a15 6 0 0 0 30 0"/></g>
+      <text x="79" y="38">Supabase</text>
+      <text x="79" y="63" fill="#c8c1d3" font-size="17" font-weight="normal">Auth, Postgres, files</text>
+    </g>
+    <g transform="translate(787 142)">
+      <use href="#node"/>
+      <g stroke="#96baff" stroke-width="2.8" fill="none"><rect x="24" y="29" width="36" height="27" rx="5"/><path d="M24 38h36M30 49h9"/></g>
+      <text x="79" y="38">Razorpay</text>
+      <text x="79" y="63" fill="#c8c1d3" font-size="17" font-weight="normal">Website payments</text>
+    </g>
+    <g transform="translate(787 251)">
+      <use href="#node"/>
+      <path d="M23 40l37-15-8 36-14-14zm15 7 22-22" fill="none" stroke="#72d9ff" stroke-width="2.8" stroke-linejoin="round"/>
+      <text x="79" y="38">Telegram</text>
+      <text x="79" y="63" fill="#c8c1d3" font-size="17" font-weight="normal">Channel access</text>
+    </g>
+  </g>
+</svg>

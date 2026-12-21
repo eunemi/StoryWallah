@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
-import transcripts from "../src/data/transcripts.json";
+import transcripts from "../src/backend/data/transcripts.json";
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test("Homepage and dialogs at " + width + "px", async ({ page }) => {

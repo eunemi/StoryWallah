@@ -1,7 +1,7 @@
-import { site } from "@/auth/config";
+import { site } from "@/backend/auth/config";
 import { notFound } from "next/navigation";
-import { StoryDetails } from "@/components/StoryDetails";
-import { storyPath } from "@/domain/catalog";
+import { StoryDetails } from "@/frontend/components/StoryDetails";
+import { storyPath } from "@/shared/domain/catalog";
 import type { Metadata } from "next";
 import { getStory, related } from "@/backend/catalog";
 type Props = {

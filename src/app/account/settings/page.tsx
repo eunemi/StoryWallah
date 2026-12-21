@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { requireAccount } from "@/auth/server";
-import { profile } from "@/account/data";
-import { SignOut } from "@/account/Nav";
-import { Settings } from "@/account/Settings";
+import { requireAccount } from "@/backend/auth/server";
+import { profile } from "@/backend/account/data";
+import { SignOut } from "@/frontend/account/Nav";
+import { Settings } from "@/frontend/account/Settings";
 export default async function AccountSettings({
   searchParams,
 }: {
