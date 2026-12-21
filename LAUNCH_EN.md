@@ -14,7 +14,7 @@ The public preview points to [this read-only deployment](https://vercel.com/arya
 
 ### 1. Staging server key — completed
 
-The staging branch has a working key. Skip this step unless rotating it.
+The existing staging deployment has a working key. Skip this step unless rotating it.
 
 Open [Supabase API Keys](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk/settings/api-keys). Confirm the project is `storywallah-staging` and create a new secret key. In [Vercel Environment Variables](https://vercel.com/arya-s-projects-fb726185/storywallah/settings/environment-variables), save it with these settings.
 
@@ -23,7 +23,7 @@ Open [Supabase API Keys](https://supabase.com/dashboard/project/ifwivxaeraxwcvai
 | Name | `SUPABASE_SERVICE_ROLE_KEY` |
 | Value | Paste the new key beginning with `sb_secret_` directly into Vercel. |
 | Environment | Preview only. Leave Production and Development unchecked. |
-| Git branch | `codex/phase-12` |
+| Git source | Reviewed commit from `main`. [Verify Preview settings](ENVIRONMENT_SETUP.md#connect-the-staging-app) before redeploying. |
 | Sensitive | On |
 
 Keep the key out of chat, Git and screenshots.

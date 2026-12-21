@@ -1,8 +1,8 @@
 # Deploying StoryWallah
 
-**Current state** — [Protected Vercel preview](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app) · [Admin entry](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app/admin/login) · [Supabase staging](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk) · [GitHub branch](https://github.com/eunemi/StoryWallah/tree/codex/phase-12).
+**Current state** — [Protected Vercel preview](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app) · [Admin entry](https://storywallah-git-codex-phase-12-arya-s-projects-fb726185.vercel.app/admin/login) · [Supabase staging](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk) · [GitHub branch](https://github.com/eunemi/StoryWallah/tree/main).
 
-The [public catalog](https://storywallah-preview.vercel.app) points to the reviewed read-only deployment. Only this alias has a [protection exception](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/deployment-protection-exceptions). The exception persists if the alias moves. Remove it before assigning the alias to any private build. Use the protected branch URL above for account testing. The production URL remains unassigned to a working release. See the [Hindi setup guide](LAUNCH_HI.md).
+The [public catalog](https://storywallah-preview.vercel.app) points to the reviewed read-only deployment. Only this alias has a [protection exception](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/deployment-protection-exceptions). The exception persists if the alias moves. Remove it before assigning the alias to any private build. Use the protected staging URL above for account testing. The production URL remains unassigned to a working release. See the [Hindi setup guide](LAUNCH_HI.md).
 
 ## Architecture and spending
 

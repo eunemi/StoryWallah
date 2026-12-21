@@ -12,7 +12,7 @@ Public preview को [इस read-only deployment](https://vercel.com/arya-s-pr
 
 ## Staging setup
 
-1. **यह चरण पूरा है। केवल key बदलते समय दोहराएँ।** [Supabase staging की API Keys](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk/settings/api-keys) खोलें। Project का नाम `storywallah-staging` जाँचें। नई Secret key बनाएँ। [Vercel Environment Variables](https://vercel.com/arya-s-projects-fb726185/storywallah/settings/environment-variables) में नाम `SUPABASE_SERVICE_ROLE_KEY` और value में वही `sb_secret_…` key डालें। **Preview → codex/phase-12 → Sensitive** चुनें। Production और Development चुने हुए न हों। इसे चैट, Git या screenshot में साझा न करें।
+1. **यह चरण पूरा है। केवल key बदलते समय दोहराएँ।** [Supabase staging की API Keys](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk/settings/api-keys) खोलें। Project का नाम `storywallah-staging` जाँचें। नई Secret key बनाएँ। [Vercel Environment Variables](https://vercel.com/arya-s-projects-fb726185/storywallah/settings/environment-variables) में नाम `SUPABASE_SERVICE_ROLE_KEY` और value में वही `sb_secret_…` key डालें। **Preview → Sensitive** चुनें। `main` से अगला staging build deploy करने से पहले [Preview settings](ENVIRONMENT_SETUP.md#connect-the-staging-app) जाँचें। यह key केवल protected staging के लिए है। Production और Development चुने हुए न हों। इसे चैट, Git या screenshot में साझा न करें।
 2. [Supabase URL Configuration](https://supabase.com/dashboard/project/ifwivxaeraxwcvaisodk/auth/url-configuration) में नीचे दिए पते भरें। Vercel पर इस branch का `SITE_URL` सेट किया गया है। Login और confirmation link एक ही browser में इसी host पर खोलें।
 
 **Site URL**
