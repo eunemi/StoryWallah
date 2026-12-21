@@ -8,7 +8,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
-    "format": "prettier --write src tests *.ts *.mjs",
+    "format": "prettier --write frontend backend src tests *.ts *.mjs",
     "measure": "node scripts/measure.mjs",
     "test:local": "playwright test -g \"Local |Responsive layouts|Public discovery|Private responses|Streaming webhooks\" --workers=1",
     "test:db": "bash supabase/tests/run.sh",

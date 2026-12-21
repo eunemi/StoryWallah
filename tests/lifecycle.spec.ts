@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { verifiedRemoval } from "../src/backend/telegram/removal";
+import { verifiedRemoval } from "../backend/telegram/removal";
 import { example, render } from "../src/shared/automation/templates";
 import type { Api } from "grammy";
 const telegram = (ban: () => Promise<boolean>, status = "kicked") =>

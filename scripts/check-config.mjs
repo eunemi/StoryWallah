@@ -1,4 +1,4 @@
-import { invalidSettings } from "../src/backend/deployment/config.mjs";
+import { invalidSettings } from "../backend/deployment/config.mjs";
 const launch = !process.argv.includes("--runtime");
 const failures = invalidSettings(process.env, launch);
 if (failures.length) {

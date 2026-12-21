@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readWebhook } from "../src/backend/webhook";
+import { readWebhook } from "../backend/webhook";
 
 test("Streaming webhooks are bounded in bytes even without a declared length", async () => {
   const req = new Request("http://localhost/", {

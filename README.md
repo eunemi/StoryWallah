@@ -62,7 +62,7 @@ With no Supabase variables, a local origin and demo mode allowed, the app uses t
 
 The sample catalog includes Hindi and English titles. All 14 clips use English synthetic narration. Prices and episode counts are examples. The 1,600-episode listing for *God King Emperor* includes two playable excerpts.
 
-See the [sample catalog](src/backend/data/catalog.ts), [transcripts](src/backend/data/transcripts.json), [second excerpt](src/backend/data/second-preview.json), [artwork notes](docs/artwork.md) and [Piper voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). The app serves DM Sans and Cinzel locally through Fontsource. The [3D banner](docs/readme/storywallah.webp) uses the project's [cover art](public/art/) and has a [still version](docs/readme/storywallah-still.webp).
+See the [sample catalog](backend/data/catalog.ts), [transcripts](backend/data/transcripts.json), [second excerpt](backend/data/second-preview.json), [artwork notes](docs/artwork.md) and [Piper voice](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/medium). The app serves DM Sans and Cinzel locally through Fontsource. The [3D banner](docs/readme/storywallah.webp) uses the project's [cover art](public/art/) and has a [still version](docs/readme/storywallah-still.webp).
 
 </details>
 
@@ -110,24 +110,26 @@ New accounts start as customers. After [provisioning the first owner](ADMIN_USER
 
 **Next.js 16** · **React 19** · **TypeScript** · **Tailwind CSS 4** · **PostgreSQL** · **Playwright**
 
+The [frontend](frontend/) and [backend](backend/) live in separate folders at the repository root. Both run in one Next.js app. Run npm commands from the root and keep the Vercel Root Directory set to the repository root.
+
 A paid order travels through three steps. The server records the agreed price and plan, verifies the payment against Razorpay, then records access and queues delivery. The [scheduled worker](docs/lifecycle.md#install-the-scheduler) handles Telegram membership, expiry and retries.
 
 <details>
 <summary><strong>Source map and module boundaries</strong></summary>
 
-StoryWallah runs as one Next.js app. Run the npm commands from the repository root. Each feature keeps its UI, server logic and shared definitions in the corresponding folders below.
+Imports use `@/frontend/*` for UI, `@/backend/*` for server code and `@/shared/*` for shared types and helpers. [TypeScript paths](tsconfig.json) map these names to the folders below.
 
 | Location | Responsibility |
 | --- | --- |
-| [src/frontend](src/frontend/) | React components, forms, hooks, browser storage and [styles](src/frontend/styles/). Start with the [storefront](src/frontend/components/Storefront.tsx) or [audio player](src/frontend/components/Player.tsx). |
-| [src/backend](src/backend/) | Server Actions, database access, authentication, API handlers, payments, Telegram, automation and demo data. |
+| [frontend](frontend/) | React components, forms, hooks, browser storage and [styles](frontend/styles/). Start with the [storefront](frontend/components/Storefront.tsx) or [audio player](frontend/components/Player.tsx). |
+| [backend](backend/) | Server Actions, database access, authentication, API handlers, payments, Telegram, automation and demo data. |
 | [src/shared](src/shared/) | Types, schemas, templates and pure helpers such as [catalog formatting](src/shared/domain/catalog.ts) and [filters](src/shared/domain/filters.ts). |
 | [src/app](src/app/) | Next.js pages, layouts, metadata, error boundaries and route entry points. [Proxy](src/proxy.ts) and [instrumentation](src/instrumentation.ts) live directly under `src/`. |
 | [supabase](supabase/) | Database migrations, policies and SQL tests. |
 | [public](public/) | Artwork, audio previews and other static assets. |
 | [scripts](scripts/) and [tests](tests/) | Operational tools, configuration checks and Playwright tests. |
 
-For example, the cart uses [Basket.tsx](src/frontend/cart/Basket.tsx) for the UI, [actions.ts](src/backend/cart/actions.ts) and [service.ts](src/backend/cart/service.ts) for server operations, and [model.ts](src/shared/cart/model.ts) for shared definitions.
+For example, the cart uses [Basket.tsx](frontend/cart/Basket.tsx) for the UI, [actions.ts](backend/cart/actions.ts) and [service.ts](backend/cart/service.ts) for server operations, and [model.ts](src/shared/cart/model.ts) for shared definitions.
 
 Keep database clients and secrets in server-only modules. Client Components can import Server Actions and type-only definitions from the backend. Shared modules must remain independent of the UI, routing and backend.
 
@@ -158,7 +160,7 @@ cp .env.example .env.local
 
 ### Session and data boundaries
 
-The [server auth client](src/backend/auth/server.ts) uses HTTP-only, SameSite Lax cookies with Secure on HTTPS. [Proxy](src/proxy.ts) refreshes sessions and redirects guests. Server pages, actions and data access check the verified Supabase user again. The [callback](src/app/auth/callback/route.ts) exchanges the code, validates the internal destination and issues a signed ten-minute recovery cookie only for a recovery flow. Keep personalized responses out of shared caches. See [Supabase server-side authentication](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs).
+The [server auth client](backend/auth/server.ts) uses HTTP-only, SameSite Lax cookies with Secure on HTTPS. [Proxy](src/proxy.ts) refreshes sessions and redirects guests. Server pages, actions and data access check the verified Supabase user again. The [callback](src/app/auth/callback/route.ts) exchanges the code, validates the internal destination and issues a signed ten-minute recovery cookie only for a recovery flow. Keep personalized responses out of shared caches. See [Supabase server-side authentication](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs).
 
 [Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) restricts customer reads to the owner. Customers can edit their profile and add or remove their bookmarks. Orders, story access, roles and verified connections are read-only to them. Missing role assignments default to `customer`. A trusted database operator [provisions the first owner](docs/admin.md#first-owner). The owner assigns staff roles. Registration metadata never grants privileges.
 
@@ -199,7 +201,7 @@ RAZORPAY_LIVE_APPROVED=false
 - **Payment under verification** means the server has not confirmed capture. Check automatic capture, mode, account, currency and amount. Use **Admin → Payments → Details → Reconcile with Razorpay**. Reconciliation reads the provider API. It cannot force payment. Review long-running processing orders and unresolved requests regularly. Customer polling stops after five checks. There is no scheduled background reconciler.
 - A webhook 401 indicates a signature failure. Check the correct mode, secret and unmodified bytes. A 503 requests redelivery after configuration or processing failure. Inspect the event ID, delivery log and private gateway_events entries with no processed_at. Reconcile the order and replay the event after fixing the cause. Verified events store a digest and references without raw customer payment data. Plan secret rotations around outstanding deliveries.
 - Owners, administrators and finance staff can reconcile and refund. Refunds require a reason, explicit confirmation and an amount in minor units. After an interruption, reconcile first and reopen the record. Retry only the original unresolved request, which reuses the same body, receipt and [refund idempotency key](https://razorpay.com/docs/api/refunds/create-normal/). Verify regional support for this feature before activation. Pending requests block overlapping refunds. Processed partial refunds retain access. Full refunds revoke only the order's grants and queue a membership recheck. Keep reasons free of banking data. The printable receipt records capture and refunds and is not a tax invoice.
-- Order creation and capture use the frozen purchase conditions, integer totals and reserved discount. The service validates the signature against the stored gateway order ID for browser callbacks and retrieves authoritative payment data for every settlement. The database serializes capture, coupon retention, entitlement activation and job creation. The [provider adapter](src/backend/payments/razorpay.ts) uses the official Node SDK and a server-side HTTPS request for the per-refund idempotency header.
+- Order creation and capture use the frozen purchase conditions, integer totals and reserved discount. The service validates the signature against the stored gateway order ID for browser callbacks and retrieves authoritative payment data for every settlement. The database serializes capture, coupon retention, entitlement activation and job creation. The [provider adapter](backend/payments/razorpay.ts) uses the official Node SDK and a server-side HTTPS request for the per-refund idempotency header.
 
 ### Live activation checklist
 

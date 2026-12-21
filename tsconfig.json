@@ -22,6 +22,12 @@
       }
     ],
     "paths": {
+      "@/frontend/*": [
+        "./frontend/*"
+      ],
+      "@/backend/*": [
+        "./backend/*"
+      ],
       "@/*": [
         "./src/*"
       ]

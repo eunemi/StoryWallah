@@ -8,7 +8,7 @@ export default defineConfig([
   ...next,
   ...typescript,
   {
-    files: ["src/backend/**/*.{ts,tsx,mts,mjs}"],
+    files: ["backend/**/*.{ts,tsx,mts,mjs}"],
     rules: {
       "no-restricted-imports": ["error", { patterns: uiImports }],
     },
